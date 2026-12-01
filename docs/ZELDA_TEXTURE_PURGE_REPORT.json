@@ -1,0 +1,1270 @@
+{
+  "version": "v0.30.0",
+  "engine": "Mario Asset Purity Engine v1.0 (4 anti-bypass layers: Exact, Flip H/V/HV, Palette-Invariant Remap, Structural Near-Duplicate >=90%)",
+  "rom_sha256": "dad8465e421677260efc9f1b58e289ce284627cbb212617cfa90212cec78e27d",
+  "strictly_pure": true,
+  "sheets_audited": 223,
+  "sheets_pure": 223,
+  "sheets_with_zelda_residue": 0,
+  "total_zelda_residual_tiles": 0,
+  "hero_banks_audited": 4,
+  "hero_banks_pure": 4,
+  "purged_unreferenced_zelda_blocks": 209,
+  "total_purged_bytes": 230879,
+  "purged_blocks": [
+    {
+      "raw_idx": "0x00",
+      "vanilla_pc": "0x08B800",
+      "byte_len": 1250,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x01",
+      "vanilla_pc": "0x08BCE2",
+      "byte_len": 1149,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x02",
+      "vanilla_pc": "0x08C15F",
+      "byte_len": 1302,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x03",
+      "vanilla_pc": "0x08C675",
+      "byte_len": 1295,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x04",
+      "vanilla_pc": "0x08CB84",
+      "byte_len": 968,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x05",
+      "vanilla_pc": "0x08CF4C",
+      "byte_len": 898,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x06",
+      "vanilla_pc": "0x08D2CE",
+      "byte_len": 1112,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x07",
+      "vanilla_pc": "0x08D726",
+      "byte_len": 681,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x08",
+      "vanilla_pc": "0x08D9CF",
+      "byte_len": 1269,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x09",
+      "vanilla_pc": "0x08DEC4",
+      "byte_len": 1231,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x0A",
+      "vanilla_pc": "0x08E393",
+      "byte_len": 1280,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x0B",
+      "vanilla_pc": "0x08E893",
+      "byte_len": 1258,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x0C",
+      "vanilla_pc": "0x08ED7D",
+      "byte_len": 1286,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x0D",
+      "vanilla_pc": "0x08F283",
+      "byte_len": 1219,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x0E",
+      "vanilla_pc": "0x08F746",
+      "byte_len": 1243,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x0F",
+      "vanilla_pc": "0x08FC21",
+      "byte_len": 977,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x10",
+      "vanilla_pc": "0x08FFF2",
+      "byte_len": 1190,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x11",
+      "vanilla_pc": "0x090498",
+      "byte_len": 1398,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x12",
+      "vanilla_pc": "0x090A0E",
+      "byte_len": 1314,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x13",
+      "vanilla_pc": "0x090F30",
+      "byte_len": 1014,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x14",
+      "vanilla_pc": "0x091326",
+      "byte_len": 1246,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x15",
+      "vanilla_pc": "0x091804",
+      "byte_len": 1367,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x16",
+      "vanilla_pc": "0x091D5B",
+      "byte_len": 1303,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x17",
+      "vanilla_pc": "0x092272",
+      "byte_len": 1159,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x18",
+      "vanilla_pc": "0x0926F9",
+      "byte_len": 889,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x19",
+      "vanilla_pc": "0x092A72",
+      "byte_len": 780,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x1A",
+      "vanilla_pc": "0x092D7E",
+      "byte_len": 996,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x1B",
+      "vanilla_pc": "0x093162",
+      "byte_len": 950,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x1C",
+      "vanilla_pc": "0x093518",
+      "byte_len": 803,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x1D",
+      "vanilla_pc": "0x09383B",
+      "byte_len": 1300,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x1E",
+      "vanilla_pc": "0x093D4F",
+      "byte_len": 1141,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x1F",
+      "vanilla_pc": "0x0941C4",
+      "byte_len": 1396,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x20",
+      "vanilla_pc": "0x094738",
+      "byte_len": 1353,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x21",
+      "vanilla_pc": "0x094C81",
+      "byte_len": 1298,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x22",
+      "vanilla_pc": "0x095193",
+      "byte_len": 1305,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x23",
+      "vanilla_pc": "0x0956AC",
+      "byte_len": 1209,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x24",
+      "vanilla_pc": "0x095B65",
+      "byte_len": 1408,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x25",
+      "vanilla_pc": "0x0960E5",
+      "byte_len": 1491,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x26",
+      "vanilla_pc": "0x0966B8",
+      "byte_len": 1172,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x27",
+      "vanilla_pc": "0x096B4C",
+      "byte_len": 1508,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x28",
+      "vanilla_pc": "0x097130",
+      "byte_len": 1424,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x29",
+      "vanilla_pc": "0x0976C0",
+      "byte_len": 1452,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x2A",
+      "vanilla_pc": "0x097C6C",
+      "byte_len": 1208,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x2B",
+      "vanilla_pc": "0x098124",
+      "byte_len": 1386,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x2C",
+      "vanilla_pc": "0x09868E",
+      "byte_len": 1306,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x2D",
+      "vanilla_pc": "0x098BA8",
+      "byte_len": 1386,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x2E",
+      "vanilla_pc": "0x099112",
+      "byte_len": 1266,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x2F",
+      "vanilla_pc": "0x099604",
+      "byte_len": 1304,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x30",
+      "vanilla_pc": "0x099B1C",
+      "byte_len": 1363,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x31",
+      "vanilla_pc": "0x09A06F",
+      "byte_len": 1445,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x32",
+      "vanilla_pc": "0x09A614",
+      "byte_len": 1298,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x33",
+      "vanilla_pc": "0x09AB26",
+      "byte_len": 1249,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x34",
+      "vanilla_pc": "0x09B007",
+      "byte_len": 1257,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x35",
+      "vanilla_pc": "0x09B4F0",
+      "byte_len": 1270,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x36",
+      "vanilla_pc": "0x09B9E6",
+      "byte_len": 1236,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x37",
+      "vanilla_pc": "0x09BEBA",
+      "byte_len": 1295,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x38",
+      "vanilla_pc": "0x09C3C9",
+      "byte_len": 1097,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x39",
+      "vanilla_pc": "0x09C812",
+      "byte_len": 849,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x3A",
+      "vanilla_pc": "0x09CB63",
+      "byte_len": 1101,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x3B",
+      "vanilla_pc": "0x09CFB0",
+      "byte_len": 1195,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x3C",
+      "vanilla_pc": "0x09D45B",
+      "byte_len": 1122,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x3D",
+      "vanilla_pc": "0x09D8BD",
+      "byte_len": 1208,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x3E",
+      "vanilla_pc": "0x09DD75",
+      "byte_len": 1260,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x3F",
+      "vanilla_pc": "0x09E261",
+      "byte_len": 1353,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x40",
+      "vanilla_pc": "0x09E7AA",
+      "byte_len": 1334,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x41",
+      "vanilla_pc": "0x09ECE0",
+      "byte_len": 1376,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x42",
+      "vanilla_pc": "0x09F240",
+      "byte_len": 1195,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x43",
+      "vanilla_pc": "0x09F6EB",
+      "byte_len": 1344,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x44",
+      "vanilla_pc": "0x09FC2B",
+      "byte_len": 1209,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x45",
+      "vanilla_pc": "0x0A00E4",
+      "byte_len": 1362,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x46",
+      "vanilla_pc": "0x0A0636",
+      "byte_len": 1089,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x47",
+      "vanilla_pc": "0x0A0A77",
+      "byte_len": 1198,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x48",
+      "vanilla_pc": "0x0A0F25",
+      "byte_len": 1052,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x49",
+      "vanilla_pc": "0x0A1341",
+      "byte_len": 1191,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x4A",
+      "vanilla_pc": "0x0A17E8",
+      "byte_len": 1237,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x4B",
+      "vanilla_pc": "0x0A1CBD",
+      "byte_len": 1201,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x4C",
+      "vanilla_pc": "0x0A216E",
+      "byte_len": 1194,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x4D",
+      "vanilla_pc": "0x0A2618",
+      "byte_len": 1328,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x4E",
+      "vanilla_pc": "0x0A2B48",
+      "byte_len": 1318,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x4F",
+      "vanilla_pc": "0x0A306E",
+      "byte_len": 1082,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x50",
+      "vanilla_pc": "0x0A34A8",
+      "byte_len": 1169,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x51",
+      "vanilla_pc": "0x0A3939",
+      "byte_len": 1216,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x52",
+      "vanilla_pc": "0x0A3DF9",
+      "byte_len": 1155,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x53",
+      "vanilla_pc": "0x0A427C",
+      "byte_len": 1312,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x54",
+      "vanilla_pc": "0x0A479C",
+      "byte_len": 1322,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x55",
+      "vanilla_pc": "0x0A4CC6",
+      "byte_len": 1271,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x56",
+      "vanilla_pc": "0x0A51BD",
+      "byte_len": 1250,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x57",
+      "vanilla_pc": "0x0A569F",
+      "byte_len": 1210,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x58",
+      "vanilla_pc": "0x0A5B59",
+      "byte_len": 858,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x59",
+      "vanilla_pc": "0x0A5EB3",
+      "byte_len": 987,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x5A",
+      "vanilla_pc": "0x0A628E",
+      "byte_len": 1192,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x5B",
+      "vanilla_pc": "0x0A6736",
+      "byte_len": 1114,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x5C",
+      "vanilla_pc": "0x0A6B90",
+      "byte_len": 928,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x5D",
+      "vanilla_pc": "0x0A6F30",
+      "byte_len": 955,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x5E",
+      "vanilla_pc": "0x0A72EB",
+      "byte_len": 1003,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x5F",
+      "vanilla_pc": "0x0A76D6",
+      "byte_len": 865,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x60",
+      "vanilla_pc": "0x0A7A37",
+      "byte_len": 1335,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x61",
+      "vanilla_pc": "0x0A7F6E",
+      "byte_len": 7,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x62",
+      "vanilla_pc": "0x0A7F75",
+      "byte_len": 7,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x63",
+      "vanilla_pc": "0x0A7F7C",
+      "byte_len": 7,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x64",
+      "vanilla_pc": "0x0A7F83",
+      "byte_len": 7,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x65",
+      "vanilla_pc": "0x0A7F8A",
+      "byte_len": 7,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x66",
+      "vanilla_pc": "0x0A7F91",
+      "byte_len": 7,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x67",
+      "vanilla_pc": "0x0A7F98",
+      "byte_len": 7,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x68",
+      "vanilla_pc": "0x0A7F9F",
+      "byte_len": 7,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x69",
+      "vanilla_pc": "0x0A7FA6",
+      "byte_len": 7,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x6A",
+      "vanilla_pc": "0x0A7FAD",
+      "byte_len": 7,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x6B",
+      "vanilla_pc": "0x0A7FB4",
+      "byte_len": 7,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x6C",
+      "vanilla_pc": "0x0A7FBB",
+      "byte_len": 7,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x6D",
+      "vanilla_pc": "0x0A7FC2",
+      "byte_len": 7,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x6E",
+      "vanilla_pc": "0x0A7FC9",
+      "byte_len": 7,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x6F",
+      "vanilla_pc": "0x0A7FD0",
+      "byte_len": 7,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x70",
+      "vanilla_pc": "0x0A7FD7",
+      "byte_len": 7,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x71",
+      "vanilla_pc": "0x0C339B",
+      "byte_len": 970,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x72",
+      "vanilla_pc": "0x0C3765",
+      "byte_len": 1658,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x7F",
+      "vanilla_pc": "0x0A7FDE",
+      "byte_len": 1496,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x80",
+      "vanilla_pc": "0x0A85B6",
+      "byte_len": 1250,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x81",
+      "vanilla_pc": "0x0A8A98",
+      "byte_len": 1288,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x82",
+      "vanilla_pc": "0x0A8FA0",
+      "byte_len": 1082,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x83",
+      "vanilla_pc": "0x0A93DA",
+      "byte_len": 1454,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x84",
+      "vanilla_pc": "0x0A9988",
+      "byte_len": 1420,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x85",
+      "vanilla_pc": "0x0A9F14",
+      "byte_len": 1189,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x86",
+      "vanilla_pc": "0x0AA3B9",
+      "byte_len": 1306,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x87",
+      "vanilla_pc": "0x0AA8D3",
+      "byte_len": 1493,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x88",
+      "vanilla_pc": "0x0AAEA8",
+      "byte_len": 1362,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x89",
+      "vanilla_pc": "0x0AB3FA",
+      "byte_len": 1327,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x8A",
+      "vanilla_pc": "0x0AB929",
+      "byte_len": 1417,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x8B",
+      "vanilla_pc": "0x0ABEB2",
+      "byte_len": 1401,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x8C",
+      "vanilla_pc": "0x0AC42B",
+      "byte_len": 1324,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x8D",
+      "vanilla_pc": "0x0AC957",
+      "byte_len": 1287,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x8E",
+      "vanilla_pc": "0x0ACE5E",
+      "byte_len": 1304,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x8F",
+      "vanilla_pc": "0x0AD376",
+      "byte_len": 1304,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x90",
+      "vanilla_pc": "0x0AD88E",
+      "byte_len": 1300,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x91",
+      "vanilla_pc": "0x0ADDA2",
+      "byte_len": 1420,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x92",
+      "vanilla_pc": "0x0AE32E",
+      "byte_len": 1436,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x93",
+      "vanilla_pc": "0x0AE8CA",
+      "byte_len": 1353,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x94",
+      "vanilla_pc": "0x0AEE13",
+      "byte_len": 1397,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x95",
+      "vanilla_pc": "0x0AF388",
+      "byte_len": 1415,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x96",
+      "vanilla_pc": "0x0AF90F",
+      "byte_len": 1421,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x97",
+      "vanilla_pc": "0x0AFE9C",
+      "byte_len": 1093,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x98",
+      "vanilla_pc": "0x0B02E1",
+      "byte_len": 1505,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x99",
+      "vanilla_pc": "0x0B08C2",
+      "byte_len": 1377,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x9A",
+      "vanilla_pc": "0x0B0E23",
+      "byte_len": 1182,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x9B",
+      "vanilla_pc": "0x0B12C1",
+      "byte_len": 1444,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x9C",
+      "vanilla_pc": "0x0B1865",
+      "byte_len": 1101,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x9D",
+      "vanilla_pc": "0x0B1CB2",
+      "byte_len": 1438,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x9E",
+      "vanilla_pc": "0x0B2250",
+      "byte_len": 7,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0x9F",
+      "vanilla_pc": "0x0B2257",
+      "byte_len": 1298,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xA0",
+      "vanilla_pc": "0x0B2769",
+      "byte_len": 223,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xA1",
+      "vanilla_pc": "0x0B2848",
+      "byte_len": 1175,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xA2",
+      "vanilla_pc": "0x0B2CDF",
+      "byte_len": 1378,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xA3",
+      "vanilla_pc": "0x0B3241",
+      "byte_len": 1151,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xA4",
+      "vanilla_pc": "0x0B36C0",
+      "byte_len": 1517,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xA5",
+      "vanilla_pc": "0x0B3CAD",
+      "byte_len": 722,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xA6",
+      "vanilla_pc": "0x0B3F7F",
+      "byte_len": 1244,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xA7",
+      "vanilla_pc": "0x0B445B",
+      "byte_len": 1442,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xA8",
+      "vanilla_pc": "0x0B49FD",
+      "byte_len": 1334,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xA9",
+      "vanilla_pc": "0x0B4F33",
+      "byte_len": 1360,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xAA",
+      "vanilla_pc": "0x0B5483",
+      "byte_len": 793,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xAB",
+      "vanilla_pc": "0x0B579C",
+      "byte_len": 1087,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xAC",
+      "vanilla_pc": "0x0B5BDB",
+      "byte_len": 1247,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xAD",
+      "vanilla_pc": "0x0B60BA",
+      "byte_len": 1256,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xAE",
+      "vanilla_pc": "0x0B65A2",
+      "byte_len": 1477,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xAF",
+      "vanilla_pc": "0x0B6B67",
+      "byte_len": 1258,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xB0",
+      "vanilla_pc": "0x0B7051",
+      "byte_len": 1192,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xB1",
+      "vanilla_pc": "0x0B74F9",
+      "byte_len": 936,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xB2",
+      "vanilla_pc": "0x0B78A1",
+      "byte_len": 714,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xB3",
+      "vanilla_pc": "0x0B7B6B",
+      "byte_len": 1188,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xB4",
+      "vanilla_pc": "0x0B800F",
+      "byte_len": 1216,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xB5",
+      "vanilla_pc": "0x0B84CF",
+      "byte_len": 1237,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xB6",
+      "vanilla_pc": "0x0B89A4",
+      "byte_len": 1139,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xB7",
+      "vanilla_pc": "0x0B8E17",
+      "byte_len": 1362,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xB8",
+      "vanilla_pc": "0x0B9369",
+      "byte_len": 1060,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xB9",
+      "vanilla_pc": "0x0B978D",
+      "byte_len": 1372,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xBA",
+      "vanilla_pc": "0x0B9CE9",
+      "byte_len": 1127,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xBB",
+      "vanilla_pc": "0x0BA150",
+      "byte_len": 1271,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xBC",
+      "vanilla_pc": "0x0BA647",
+      "byte_len": 1267,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xBD",
+      "vanilla_pc": "0x0BAB3A",
+      "byte_len": 1450,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xBE",
+      "vanilla_pc": "0x0BB0E4",
+      "byte_len": 1367,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xBF",
+      "vanilla_pc": "0x0BB63B",
+      "byte_len": 1178,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xC0",
+      "vanilla_pc": "0x0BBAD5",
+      "byte_len": 1444,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xC1",
+      "vanilla_pc": "0x0BC079",
+      "byte_len": 1367,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xC2",
+      "vanilla_pc": "0x0BC5D0",
+      "byte_len": 1479,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xC3",
+      "vanilla_pc": "0x0BCB97",
+      "byte_len": 1383,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xC4",
+      "vanilla_pc": "0x0BD0FE",
+      "byte_len": 1395,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xC5",
+      "vanilla_pc": "0x0BD671",
+      "byte_len": 1213,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xC6",
+      "vanilla_pc": "0x0BDB2E",
+      "byte_len": 1248,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xC7",
+      "vanilla_pc": "0x0BE00E",
+      "byte_len": 415,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xC8",
+      "vanilla_pc": "0x0BE1AD",
+      "byte_len": 1239,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xC9",
+      "vanilla_pc": "0x0BE684",
+      "byte_len": 758,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xCA",
+      "vanilla_pc": "0x0BE97A",
+      "byte_len": 544,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xCB",
+      "vanilla_pc": "0x0BEB9A",
+      "byte_len": 788,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xCC",
+      "vanilla_pc": "0x0BEEAE",
+      "byte_len": 1169,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xCD",
+      "vanilla_pc": "0x0BF33F",
+      "byte_len": 1340,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xCE",
+      "vanilla_pc": "0x0BF87B",
+      "byte_len": 1357,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xCF",
+      "vanilla_pc": "0x0BFDC8",
+      "byte_len": 1238,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xD0",
+      "vanilla_pc": "0x0C029E",
+      "byte_len": 1349,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xD1",
+      "vanilla_pc": "0x0C07E3",
+      "byte_len": 963,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xD2",
+      "vanilla_pc": "0x0C0BA6",
+      "byte_len": 1081,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xD3",
+      "vanilla_pc": "0x0C0FDF",
+      "byte_len": 1139,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xD4",
+      "vanilla_pc": "0x0C1452",
+      "byte_len": 615,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xD5",
+      "vanilla_pc": "0x0C16B9",
+      "byte_len": 717,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xD6",
+      "vanilla_pc": "0x0C1986",
+      "byte_len": 686,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xD7",
+      "vanilla_pc": "0x0C1C34",
+      "byte_len": 621,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xD8",
+      "vanilla_pc": "0x0C1EA1",
+      "byte_len": 1198,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xD9",
+      "vanilla_pc": "0x0C234F",
+      "byte_len": 717,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xDA",
+      "vanilla_pc": "0x0C261C",
+      "byte_len": 1829,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xDB",
+      "vanilla_pc": "0x0C2D41",
+      "byte_len": 46,
+      "zeroed_verified": true
+    },
+    {
+      "raw_idx": "0xDC",
+      "vanilla_pc": "0x0C2D6F",
+      "byte_len": 1580,
+      "zeroed_verified": true
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "version": "v0.30.0",
+  "rom_sha256": "dad8465e421677260efc9f1b58e289ce284627cbb212617cfa90212cec78e27d",
+  "nodes": {
+    "gfx_sheets": 223,
+    "hero_banks": 4,
+    "overworld_screens": 160,
+    "underworld_rooms": 296,
+    "live_palettes": 14,
+    "warp_pipe_hubs": 5
+  },
+  "edges": [
+    {
+      "from": "Bank $00:89C8 NMI DMA",
+      "to": "$22:B300 -> Banks $10/$36/$37/$38",
+      "type": "live_hero_bank_switch"
+    },
+    {
+      "from": "Raw GFX Table $00:4F00 (223 ptrs)",
+      "to": "Banks $23..$35 (211 LZ2) + $10/$11 (12 uncomp)",
+      "type": "vram_sheet_load"
+    },
+    {
+      "from": "Map16 0x21B ($0790D8)",
+      "to": "Raw 0x3E/0x3F (BG Pal 5 + BG2 Pri 1)",
+      "type": "glossy_emerald_warp_pipe"
+    },
+    {
+      "from": "Sprite 0x27 Props3 ($06B2E0 = 0x17)",
+      "to": "GlobalSP[2] (SP_Pal=3) + Raw 0x83 (2..5,0..3)",
+      "type": "vanilla_dome_red_spiny"
+    },
+    {
+      "from": "Map32 Ptr Tables ($0179CF/$017BAF)",
+      "to": "Banks $3B..$3F (160 OW screens)",
+      "type": "overworld_map32"
+    }
+  ]
+}

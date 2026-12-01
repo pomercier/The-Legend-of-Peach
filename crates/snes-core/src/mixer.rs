@@ -1925,39 +1925,83 @@ pub fn audit_legend_of_peach_output(
         }
     }
 
-    // Verify all 52 v13/v14/v15/v0.9.0/v0.20.0 raw sheets decompress cleanly inside a single 32 KiB LoROM bank
+    // Verify ALL 223 ALTTP raw GFX sheets (0x00..=0xDE) decompress cleanly inside a single 32 KiB LoROM bank
+    // and NEVER intrude on reserved 3D Intro / Mario Engine banks ($20..$22) or Hero/Map32 banks ($36..$3F)!
     let (raw_bk, raw_hi, raw_lo) =
         find_alttp_raw_gfx_table(&built.data).ok_or("Could not locate ALTTP raw GFX table")?;
-    let v13_raw_sheets: &[usize] = &[
-        0xA4, 0xA3, 0xAD, 0xB1, 0xAC, 0xAB, 0xAE, 0xAF, 0xB0, 0xB2, 0xB3, 0x94, 0xB4, 0xB8, 0xA6,
-        0xC2, 0xBD, 0xC0, 0xC1, 0xC3, 0xBF, 0x83, 0x85, 0x86, 0x89, 0x8A, 0x8B, 0x8C, 0x8D, 0x93,
-        0x95, 0x96, 0x97, 0x98, 0x99, 0x9A, 0x9D, 0x3F, 0x0D, 0x0B, 0x0C, 0x06, 0x18, 0x19, 0x4D,
-        0x4C, 0x0F, 0x29, 0xCF, 0xA5, 0x3E, 0x53,
-    ];
-    for &raw_idx in v13_raw_sheets {
+    let mut verified_raw_sheets = 0usize;
+    for raw_idx in 0..223usize {
         let pc = ((built.data[raw_bk + raw_idx] as usize & 0x7F) << 15)
             | ((built.data[raw_hi + raw_idx] as usize & 0x7F) << 8)
             | (built.data[raw_lo + raw_idx] as usize);
         if (0x100000..0x118000).contains(&pc) {
             return Err(format!(
-                "Raw sheet 0x{raw_idx:02X} intrudes on reserved 3D Intro banks at 0x{pc:06X}"
+                "Raw sheet 0x{raw_idx:02X} intrudes on reserved 3D Intro/Engine banks at 0x{pc:06X}"
             ));
         }
-        let (dec, clen) = decompress_nintendo_lz2_with_endian(&built.data, pc, 4096, false)
-            .ok_or_else(|| {
-                format!("Raw sheet 0x{raw_idx:02X} at 0x{pc:06X} failed LC_LZ2 decompression")
-            })?;
-        if dec.len() != 0x600 {
+        if pc >= crate::mario_heroes::HERO_BANK_LUIGI_PC {
             return Err(format!(
-                "Raw sheet 0x{raw_idx:02X} decompressed to {} bytes instead of 1536",
-                dec.len()
+                "Raw sheet 0x{raw_idx:02X} intrudes on reserved Hero/Map32 banks at 0x{pc:06X}"
             ));
         }
-        if pc / 0x8000 != (pc + clen - 1) / 0x8000 {
-            return Err(format!(
-                "Raw sheet 0x{raw_idx:02X} at 0x{pc:06X} crosses a 32 KiB LoROM bank boundary"
-            ));
+        if (0x73..=0x7E).contains(&raw_idx) {
+            if pc + 0x600 > built.data.len() {
+                return Err(format!(
+                    "Uncompressed animated sheet 0x{raw_idx:02X} at 0x{pc:06X} out of ROM bounds"
+                ));
+            }
+        } else {
+            let (dec, clen) = decompress_nintendo_lz2_with_endian(&built.data, pc, 4096, false)
+                .ok_or_else(|| {
+                    format!("Raw sheet 0x{raw_idx:02X} at 0x{pc:06X} failed LC_LZ2 decompression")
+                })?;
+            if !matches!(dec.len(), 0x400 | 0x600 | 0x800) {
+                return Err(format!(
+                    "Raw sheet 0x{raw_idx:02X} decompressed to unexpected {} bytes",
+                    dec.len()
+                ));
+            }
+            if pc / 0x8000 != (pc + clen - 1) / 0x8000 {
+                return Err(format!(
+                    "Raw sheet 0x{raw_idx:02X} at 0x{pc:06X} crosses a 32 KiB LoROM bank boundary"
+                ));
+            }
         }
+        verified_raw_sheets += 1;
+    }
+
+    // Strict Project Mario Genesis Purity Engine Gate: ZERO original Zelda textures may survive!
+    let purity =
+        crate::purity_engine::audit_rom_mario_purity(&orig_zelda.data, &built.data, Vec::new());
+    if !purity.is_strictly_pure() {
+        let mut offenders = Vec::new();
+        for sh in &purity.sheet_audits {
+            if !sh.is_clean() && offenders.len() < 8 {
+                offenders.push(format!(
+                    "0x{:02X}({} res)",
+                    sh.raw_idx,
+                    sh.total_zelda_residual_tiles()
+                ));
+            }
+        }
+        let hero_offenders: Vec<String> = purity
+            .hero_banks
+            .iter()
+            .filter(|h| h.zelda_residual_tiles > 0 || h.non_blank_tiles < 400)
+            .map(|h| {
+                format!(
+                    "{}(res={},nb={})",
+                    h.hero_name, h.zelda_residual_tiles, h.non_blank_tiles
+                )
+            })
+            .collect();
+        return Err(format!(
+            "Mario Asset Purity Engine FAILED: sheets_pure={}/223, zelda_residual_tiles={}, offenders=[{}], hero_offenders=[{}]",
+            purity.sheets_pure,
+            purity.total_zelda_residual_tiles,
+            offenders.join(", "),
+            hero_offenders.join(", ")
+        ));
     }
 
     Ok(PeachBuildAudit {
@@ -1966,7 +2010,7 @@ pub fn audit_legend_of_peach_output(
         checksum: built.header.checksum,
         complement: built.header.checksum_complement,
         relocated_sheet_count: relocated_ranges.len(),
-        verified_raw_sheets: v13_raw_sheets.len(),
+        verified_raw_sheets,
     })
 }
 
@@ -1988,6 +2032,14 @@ pub fn execute_mix_recipe(
     // Precompute universal catalogs lazily only if a universal rule is requested
     let mut base_cat_opt: Option<UniversalRomCatalog> = None;
     let mut donor_cats: HashMap<String, UniversalRomCatalog> = HashMap::new();
+
+    // Snapshot immutable vanilla Zelda ROM before applying rules so Project Mario Genesis can
+    // exhaustively eradicate every residual Zelda tile and safely purge unreferenced vanilla GFX blocks!
+    let vanilla_zelda_snapshot = if base_game == RecognizedGame::ZeldaAlttp {
+        Some(base_rom.data.clone())
+    } else {
+        None
+    };
 
     // Free-space cursor for Zelda ALTTP compressed sheet repointing ($0C:EF46..$0C:FFFF)
     let mut zelda_free_cursor = 0x066F46usize;
@@ -2070,6 +2122,53 @@ pub fn execute_mix_recipe(
                 "Erreur {} ← {}:{}: {}",
                 rule.target_slot, rule.donor_alias, rule.donor_source, e
             )),
+        }
+    }
+
+    // Project Mario Genesis (v0.30.0) Finalization Pass for full Legend of Peach builds:
+    // 1. Inject 3 dedicated 28 KiB 4bpp Hero Sprite Banks ($36 Luigi, $37 Princess Peach, $38 Captain Toad)
+    //    switched live on NMI via $00:89C8 -> JSL $22:B300.
+    // 2. Exhaustively eradicate EVERY remaining Zelda texture across ALL 223 raw GFX sheets (0x00..=0xDE),
+    //    relocate cleanly into LoROM Banks $23..$35 (0x118000..0x1AFFFF), and safely zero (0x00) every
+    //    proven-unreferenced vanilla Zelda compressed GFX blob in Banks $11..$18!
+    if let Some(ref van_bytes) = vanilla_zelda_snapshot {
+        let is_full_peach_build = recipe.rules.iter().any(|r| r.target_slot == "intro_title")
+            && recipe.rules.iter().any(|r| r.target_slot == "hero");
+        if is_full_peach_build {
+            if base_rom.data.len() < 0x200000 {
+                base_rom.data.resize(0x200000, 0xFF);
+                if 0x007FD7 < base_rom.data.len() {
+                    base_rom.data[0x007FD7] = 0x0B;
+                }
+                base_rom.header.rom_size_byte = 0x0B;
+                base_rom.header.declared_rom_size_kb = 2048;
+            }
+            if zelda_free_cursor < 0x118000 {
+                zelda_free_cursor = 0x118000;
+            }
+            let hero_ops = crate::mario_heroes::inject_independent_hero_sprite_banks(
+                van_bytes, base_rom, session,
+            )?;
+            total_ops += hero_ops;
+            applied_rules.push(format!(
+                "hero_banks_4x ← Mario Genesis ($10 Mario, $36 Luigi, $37 Peach, $38 Toad) ({hero_ops} op)"
+            ));
+
+            let genesis = crate::mario_genesis::apply_mario_genesis_total_eradication(
+                van_bytes,
+                base_rom,
+                session,
+                &mut zelda_free_cursor,
+                crate::mario_heroes::HERO_BANK_LUIGI_PC,
+            )?;
+            total_ops += genesis.ops;
+            applied_rules.push(format!(
+                "mario_genesis ← Total Zelda Eradication ({} sheets, {} tiles purged, {} vanilla blocks zeroed / {} B)",
+                genesis.sheets_swept,
+                genesis.residual_tiles_eradicated,
+                genesis.purged_blocks.len(),
+                genesis.total_purged_bytes
+            ));
         }
     }
 
@@ -3947,10 +4046,10 @@ pub(crate) fn patch_alttp_raw_sheet_pub(
         )?;
         Ok(true)
     } else {
-        // Relocate safely into clean LoROM 2MB expansion space (Bank $23..$3A, PC 0x118000..0x1D7FFF),
-        // keeping Banks $20..$22 (3D Intro + Mario Engine) and Banks $3B..$3F (Map32) 100% isolated!
+        // Relocate safely into clean LoROM 2MB expansion space (Bank $23..$35, PC 0x118000..0x1AFFFF),
+        // keeping Banks $20..$22 (3D Intro + Mario Engine), $36..$38 (Hero Banks), and $3B..$3F (Map32) 100% isolated!
         const EXPANDED_FREE_START: usize = 0x118000;
-        const EXPANDED_FREE_END: usize = crate::mario_map::OW_MAP32_RELOC_START_PC;
+        const EXPANDED_FREE_END: usize = crate::mario_heroes::HERO_BANK_LUIGI_PC;
         let mut cur_end = if *free_cursor < 0x100000 {
             free_end
         } else {
@@ -4073,7 +4172,7 @@ fn patch_alttp_comp_sheet_helper(
         // CRITICAL: Banks $20..$22 (PC 0x100000..0x117FFF) are RESERVED for 32 3D Intro Frames + 65816 DMA Code!
         // Therefore compressed sheet overflow MUST start at Bank $23 (PC 0x118000..0x1FFFFF = 928 KB clean space)!
         const EXPANDED_FREE_START: usize = 0x118000;
-        const EXPANDED_FREE_END: usize = crate::mario_map::OW_MAP32_RELOC_START_PC;
+        const EXPANDED_FREE_END: usize = crate::mario_heroes::HERO_BANK_LUIGI_PC;
         let mut cur_end = if *free_cursor < 0x100000 {
             free_end
         } else {

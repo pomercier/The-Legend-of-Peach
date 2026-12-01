@@ -1,5 +1,5 @@
 {
-  "version": "v0.20.0",
+  "version": "v0.30.0",
   "overworld_summary": {
     "total_slots": 160,
     "light_world_transformed": 64,
@@ -24,7 +24,7 @@
       ],
       "alttp_slot": 3,
       "next_slot": 2,
-      "prev_slot": 13,
+      "prev_slot": 4,
       "enemy_spawn_conflict": false
     },
     {
@@ -49,34 +49,34 @@
         2
       ],
       "alttp_slot": 0,
-      "next_slot": 9,
+      "next_slot": 6,
       "prev_slot": 2,
       "enemy_spawn_conflict": false
     },
     {
       "hub_id": 3,
-      "name": "Lake Cheep-Cheep Beach",
-      "screen": "0x3E",
+      "name": "Cheep-Cheep Lagoon Dry Meadow",
+      "screen": "0x3B",
       "pipe_tile": [
-        4,
-        7
+        10,
+        12
       ],
-      "alttp_slot": 9,
-      "next_slot": 13,
+      "alttp_slot": 6,
+      "next_slot": 4,
       "prev_slot": 0,
       "enemy_spawn_conflict": false
     },
     {
       "hub_id": 4,
-      "name": "Forest of Illusion",
-      "screen": "0x12",
+      "name": "Eastern Mushroom Plains Dry Grass",
+      "screen": "0x2F",
       "pipe_tile": [
-        6,
-        5
+        11,
+        10
       ],
-      "alttp_slot": 13,
+      "alttp_slot": 4,
       "next_slot": 3,
-      "prev_slot": 9,
+      "prev_slot": 6,
       "enemy_spawn_conflict": false
     }
   ],
@@ -345,8 +345,8 @@
       "world": "Light World (Mushroom Kingdom)",
       "biome": "Forest of Illusion & Mushroom Woods",
       "relocated_bank": "$3B",
-      "map32_tiles_changed": 3,
-      "has_warp_pipe": true,
+      "map32_tiles_changed": 2,
+      "has_warp_pipe": false,
       "is_special_dummy_duplicate": false,
       "status": "TRANSFORMED"
     },
@@ -635,7 +635,7 @@
       "world": "Light World (Mushroom Kingdom)",
       "biome": "Chargin' Chuck Plains & Yoshi Ruins",
       "relocated_bank": "$3B",
-      "map32_tiles_changed": 2,
+      "map32_tiles_changed": 3,
       "has_warp_pipe": true,
       "is_special_dummy_duplicate": false,
       "status": "TRANSFORMED"
@@ -755,8 +755,8 @@
       "world": "Light World (Mushroom Kingdom)",
       "biome": "Lake Cheep-Cheep & Coral Shoals",
       "relocated_bank": "$3B",
-      "map32_tiles_changed": 4,
-      "has_warp_pipe": false,
+      "map32_tiles_changed": 5,
+      "has_warp_pipe": true,
       "is_special_dummy_duplicate": false,
       "status": "TRANSFORMED"
     },
@@ -785,8 +785,8 @@
       "world": "Light World (Mushroom Kingdom)",
       "biome": "Lake Cheep-Cheep & Coral Shoals",
       "relocated_bank": "$3B",
-      "map32_tiles_changed": 9,
-      "has_warp_pipe": true,
+      "map32_tiles_changed": 8,
+      "has_warp_pipe": false,
       "is_special_dummy_duplicate": false,
       "status": "TRANSFORMED"
     },

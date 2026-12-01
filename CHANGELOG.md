@@ -6,6 +6,37 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ---
 
+## [0.30.0] — 2026-12-01 — Project Mario Genesis (Total Zelda Graphical Eradication)
+
+### Pillar 1 — Total Zelda Graphical Eradication & Permanent Mario Asset Purity Engine (`mario_genesis.rs`, `purity_engine.rs`)
+- **223 / 223 Raw ALTTP GFX Sheets Pure (`0` Zelda Residual Tiles):** Implemented a permanent 4-layer anti-bypass **Mario Asset Purity Engine** (`purity_engine.rs`) auditing every `8×8` tile across all `223` raw GFX sheets (`0x00..=0xDE`) and all `4` Hero Sprite Banks for Exact Match, Flip Symmetry (H/V/HV), Palette-Invariant Canonical Remap, and Structural Near-Duplicate (`>= 90%`) — verified by 5 synthetic residue unit tests and enforced inside `audit_legend_of_peach_output()`.
+- **Safe Physical Purge of Unreferenced Vanilla Zelda GFX (`209` blocks / `230,879` bytes):** After relocating all modified compressed sheets cleanly into LoROM Banks `$23..$35` (`0x118000..0x1AFFFF`, `0` overlaps, `0` bank-boundary crossings), verified zero static GFX pointers remain before zeroing (`0x00`) `209` proven-unreferenced vanilla Zelda compressed GFX blobs inside Banks `$11..$18`.
+- **Preserved Legal & Hardware-Safe Regions:** Kept Nintendo copyright & Bow WRAM safety bytes `0x08A000..0x08A2FF` (`raw 0x7B`) 100% untouched, preserved Kamek Shop numeric price digits `'0'..'9'` (`raw 0xBE`), kept hardware-aliased 2bpp Menu/HUD pairs (`0x71 == 0xDD` & `0x72 == 0xDE`) pointer-synchronized, and replaced all remaining Zelda inventory icons (Rows 5–6 of `0xDE`) & Intro Scroll (`0xDA`) with Mario artwork.
+
+### Pillar 2 — Four Completely Independent 28 KiB 4bpp Hero Sprite Banks (`mario_heroes.rs`, `mario_engine.rs`)
+- Authored 3 brand-new dedicated 28 KiB 4bpp Hero Sprite Banks covering all 303 DMA poses alongside purified **Bank `$10` Super Mario**:
+  - **Bank `$36` (`0x1B0000`) — Luigi:** Taller, slimmer silhouette with emerald `L`-cap.
+  - **Bank `$37` (`0x1B8000`) — Princess Peach:** Sculpted 3-point golden crown, flowing blonde hair, flared royal rose-pink gown & sapphire brooch (zero Mario cap/mustache/overalls).
+  - **Bank `$38` (`0x1C0000`) — Captain Toad:** Oversized bulbous white-and-red spotted mushroom dome cap, golden explorer headlamp, compact red explorer vest & backpack.
+- Hooked Bank `$00:89C8` (`JSL $22:B300`) to live-switch DMA0/1/2 source banks `[$10, $36, $37, $38]` on every NMI based on `S_CHAR_ID & 3`, and purified all 4 Hero Banks' water-splash/spin-dust FX cells to SMW originals (`0` Zelda residual tiles).
+
+### Pillar 3 — All 5 User-Reported Bugs Root-Cause Fixed & Live Verified
+- **User Bug #1 (*"Mario ne peut pas être sur la haie"*):** Hardware probe proved 6 raw `STA $011A` writes permanently shifted `BG2HOFS` (`$011E = $E2 + $011A`) by 14px left after Ground Pound. Replaced all 6 writes with self-decaying vertical tremor `W_SHAKE_TMR` (`$011C/$011D`), permanently zeroed `$011A/$011B = 0x0000`, and added a Rust regression guard forbidding `STA $011A`.
+- **User Bug #2 (*"améliore l'animation dans le tuyau + apparence du tuyau"*):** Upgraded Overworld Warp Pipe `Map16 = 0x21B` (`0x0790D8`) from BG Pal 6 (brown stripes) to **BG Pal 5 Glossy SMW Emerald Green + BG2 Priority 1 (`0x2000`)**; added exact 5-hub pipe-mouth center snap (`$22:B3B0`), OBJ Priority 2 (`$20`) behind the BG2 Pri 1 pipe, and a per-frame NMI OAM lower-body clipper (`$22:B300`) so Mario sinks cleanly inside the pipe mouth with zero overflow.
+- **User Bug #3 (*"améliore le look des porc-épiques"*):** Authored 4-frame SMW Red Spiny sprites in `raw 0x83` and patched Deadrock `0x27` `Props3` (`0x06B2E0`) to **`0x17` (Global `SP_Pal = 3` Crimson Red + Snow-White Spikes + Gold Boots)** + remapped the 32×32 Spiked Iron Bowser Boulder to dark charcoal/white-spike tones.
+- **User Bug #4 (*"certaines animations d'ennemi fonctionnent mal"*):** Replaced `raw 0x9D` Kodongo/KodongoFire with centered 16×16 SMW Podoboo Fireballs + SMW Fire Dino-Torch; fixed Cheep Cheep, Chargin' Chuck, Torch & dark dithered SMW drop-shadow tiles (`raw 0x73..0x7E`).
+- **User Bug #5 (*"bug d'affichage de tuyau dans l'eau"*):** Relocated Hubs 3 & 4 off water whirlpools onto dry pure grass **`0x3B (r10, c12)`** (Flute Slot 6) & **`0x2F (r11, c10)`** (Flute Slot 4) and banned water (`TileAttr = 0x08`) from `orig_pure_walkable` across all 160 Overworld screens.
+
+### Pillar 4 — 22-Scenario Dual-Core QA, Comprehensive Genesis Reports & Deterministic Build
+- Executed **`22 / 22 VISUAL_PASS + AUDIO_PASS`** live scenarios across `mednafen:snes_faust` and cycle-accurate `mednafen:snes` (`bsnes-accuracy`) with bit-for-bit identical 4-hop SRAM v2 parity (`coins=280, dragon_cnt=3, pipe_disc=0x07, pipe_total=4, sram_v2_crc_valid=True`).
+- Added [`MARIO_ART_DIRECTION_BIBLE.md`](docs/MARIO_ART_DIRECTION_BIBLE.md), [`MARIO_ASSET_REGISTRY.json`](docs/MARIO_ASSET_REGISTRY.json), [`ZELDA_TEXTURE_PURGE_REPORT.json`](docs/ZELDA_TEXTURE_PURGE_REPORT.json), [`GRAPHICAL_PROVENANCE_REGISTRY.json`](docs/GRAPHICAL_PROVENANCE_REGISTRY.json), [`WORLD_TEXTURE_COVERAGE.json`](docs/WORLD_TEXTURE_COVERAGE.json), [`DUNGEON_TEXTURE_COVERAGE.json`](docs/DUNGEON_TEXTURE_COVERAGE.json), [`HERO_SPRITE_COVERAGE.json`](docs/HERO_SPRITE_COVERAGE.json), [`PALETTE_HARMONY_REPORT.md`](docs/PALETTE_HARMONY_REPORT.md), [`RUNTIME_VRAM_AUDIT.json`](docs/RUNTIME_VRAM_AUDIT.json), [`GRAPHICAL_DEPENDENCY_GRAPH.json`](docs/GRAPHICAL_DEPENDENCY_GRAPH.json), [`MARIO_GENESIS_QUALITY_REPORT.md`](docs/MARIO_GENESIS_QUALITY_REPORT.md), and flagship galleries (`29_`, `30_`, `31_`).
+- Deterministic 2 MiB LoROM build (dual runs bit-identical via `cmp` + `sha256sum`): `1,845` hardware patches across `20` rules, `223 / 223` sheets verified, `484` relocated blocks in `$23..$3F` (`0` overlaps), `38 / 38` Rust tests, `0` clippy warnings, `0` repo safety leaks.
+- **SNES Checksum / Complement:** `0x91D8` / `0x6E27` (Valid: `true`)
+- **Output CRC32:** `6F0F8A73`
+- **Output SHA-256:** `dad8465e421677260efc9f1b58e289ce284627cbb212617cfa90212cec78e27d`
+
+---
+
 ## [0.20.0] — 2026-11-28 — Project Nintendo Limit Break
 
 ### Pillar 1 — All 3 User-Reported P0 Bugs Permanently Fixed & Automated-Guarded (`USER-BUG-01`, `USER-BUG-01B`, `USER-BUG-02`)

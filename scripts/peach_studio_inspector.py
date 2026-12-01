@@ -96,15 +96,23 @@ def inspect_bank_utilization(rom: bytes) -> dict:
             non_ff = sum(1 for x in chunk if x != 0xFF)
             used = non_ff
         role = (
-            "Base ALTTP FR PAL + Patched Engine/UI/Audio/Text"
+            "Base ALTTP FR PAL + Patched Engine/UI/Audio/Text + Purged Vanilla Zelda GFX ($11..$18)"
             if b < 0x20
             else "3D Intro Frames (32x 2KB)"
             if b in (0x20, 0x21)
-            else "Mario Engine v2.0 65c816 Code + Stomp Table + 14 Palettes"
+            else "Mario Engine v3.0 65c816 Code + Stomp Table + 14 Palettes + NMI 4-Hero Switcher & Pipe Clipper"
             if b == 0x22
-            else "Relocated LZ2 3bpp Mario Graphics Sheets"
-            if 0x23 <= b <= 0x3A
-            else "Relocated Big-Endian LZ2 Overworld Map32 Screens"
+            else "Relocated LZ2 100%-Mario Genesis Graphics Sheets ($23..$35)"
+            if 0x23 <= b <= 0x35
+            else "Independent 28 KiB 4bpp Hero Bank #1 — Luigi ($36)"
+            if b == 0x36
+            else "Independent 28 KiB 4bpp Hero Bank #2 — Princess Peach ($37)"
+            if b == 0x37
+            else "Independent 28 KiB 4bpp Hero Bank #3 — Captain Toad ($38)"
+            if b == 0x38
+            else "Clean Expansion Reserve ($39..$3A)"
+            if b in (0x39, 0x3A)
+            else "Relocated Big-Endian LZ2 Overworld Map32 Screens ($3B..$3F)"
         )
         banks.append(
             {
@@ -238,15 +246,15 @@ def build_world_master_map(rom: bytes, vanilla: bytes | None) -> dict:
     ]
 
     warp_hubs = [
-        {"hub_id": 0, "name": "World 1 — Yoshi's Island (Mario's House)", "screen": "0x2C", "pipe_tile": [9, 7], "alttp_slot": 3, "next_slot": 2, "prev_slot": 13, "enemy_spawn_conflict": False},
+        {"hub_id": 0, "name": "World 1 — Yoshi's Island (Mario's House)", "screen": "0x2C", "pipe_tile": [9, 7], "alttp_slot": 3, "next_slot": 2, "prev_slot": 4, "enemy_spawn_conflict": False},
         {"hub_id": 1, "name": "Toad Town Open Star Plaza", "screen": "0x19", "pipe_tile": [14, 1], "alttp_slot": 2, "next_slot": 0, "prev_slot": 3, "enemy_spawn_conflict": False},
-        {"hub_id": 2, "name": "Vanilla Dome Mountain", "screen": "0x0B", "pipe_tile": [9, 2], "alttp_slot": 0, "next_slot": 9, "prev_slot": 2, "enemy_spawn_conflict": False},
-        {"hub_id": 3, "name": "Lake Cheep-Cheep Beach", "screen": "0x3E", "pipe_tile": [4, 7], "alttp_slot": 9, "next_slot": 13, "prev_slot": 0, "enemy_spawn_conflict": False},
-        {"hub_id": 4, "name": "Forest of Illusion", "screen": "0x12", "pipe_tile": [6, 5], "alttp_slot": 13, "next_slot": 3, "prev_slot": 9, "enemy_spawn_conflict": False},
+        {"hub_id": 2, "name": "Vanilla Dome Mountain", "screen": "0x0B", "pipe_tile": [9, 2], "alttp_slot": 0, "next_slot": 6, "prev_slot": 2, "enemy_spawn_conflict": False},
+        {"hub_id": 3, "name": "Cheep-Cheep Lagoon Dry Meadow", "screen": "0x3B", "pipe_tile": [10, 12], "alttp_slot": 6, "next_slot": 4, "prev_slot": 0, "enemy_spawn_conflict": False},
+        {"hub_id": 4, "name": "Eastern Mushroom Plains Dry Grass", "screen": "0x2F", "pipe_tile": [11, 10], "alttp_slot": 4, "next_slot": 3, "prev_slot": 6, "enemy_spawn_conflict": False},
     ]
 
     return {
-        "version": "v0.20.0",
+        "version": "v0.30.0",
         "overworld_summary": {
             "total_slots": 160,
             "light_world_transformed": transformed_lw,

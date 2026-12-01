@@ -96,6 +96,15 @@ pub const PAL_TABLES_PC: usize = 0x113100;
 pub const PAL_TABLES_ADDR: u16 = 0xB100;
 pub const PAL_COUNT: usize = 14;
 
+/// v0.30.0 — NMI 4-Hero 4bpp Bank Switcher (`$10/$36/$37/$38`) + Inside-Pipe OAM Clipper at `$22:B300` (`PC 0x113300`).
+pub const NMI_HERO_HOOK_PC: usize = 0x113300;
+pub const NMI_HERO_HOOK_ADDR: u16 = 0xB300;
+/// Exact `(X_pipe, Y_pipe_top)` centers for all 5 Warp Pipe Hubs (`$22:B3B0`, 5 × 4 bytes = 20 bytes).
+pub const PIPE_CENTERS_PC: usize = 0x1133B0;
+pub const PIPE_CENTERS_ADDR: u16 = 0xB3B0;
+/// Verified FR PAL Bank `$00` Player 4bpp DMA Bank instruction site (`$00:89C8`, 11 bytes: `A9 10 8D 04 43 8D 14 43 8D 24 43`).
+pub const NMI_PLAYER_DMA_BANK_PC: usize = 0x0009C8;
+
 /// Verified free WRAM block (`$7E:F500..$7E:F557`, 88 bytes, 0 conflicting ROM refs).
 const W_AIRBORNE: u16 = 0xF500; // 0=Grounded, 1=Rising, 2=Falling, 3=GroundPound-Hang, 4=GroundPound-Slam
 const W_Z_PX: u16 = 0xF501; // Integer Z height (0..38 px)
@@ -159,6 +168,8 @@ const W_BOBOMB_CD: u16 = 0xF550; // v0.20.0: Bob-omb chain reaction debounce
 const W_PIPE_STEP: u16 = 0xF551; // v0.20.0: Pipe vertical pixel slide offset tracker
 const W_SRAM_READY: u16 = 0xF552; // v0.20.0: 1 once SRAM v2 header validated/migrated this session
 const W_TMP_D: u16 = 0xF553; // Scratch D (checksum / temp)
+const W_SHAKE_TMR: u16 = 0xF554; // v0.30.0 USER BUG #1 FIX: self-decaying vertical screen-shake timer (NEVER corrupts $011A!)
+const W_PIPE_CLIP_Y: u16 = 0xF555; // v0.30.0 USER BUG #2 FIX: screen-space pipe mouth Y cutoff for inside-pipe OAM clipping!
 
 // v0.20.0 — Versioned 32-Byte Checksummed SRAM Schema v2 (`$7E:F400..$7E:F41F`, saved & checksummed in `.srm`!):
 pub const S_DRAGON_BITS: u16 = 0xF400; // 4 bytes ($F400..$F403) = 32 Persistent Dragon Coin bits (0 infinite farming!)
@@ -631,7 +642,9 @@ pub fn assemble_mario_engine_65816() -> Result<Vec<u8>, String> {
     a.jsr("Mario_InitOrVerifySramV2");
     a.label("sram_ok");
 
-    // Active Real Physical Overworld Warp Pipe State Machine (Smooth Slide -> Reload -> Emerge!)
+    // Active Real Physical Overworld Warp Pipe State Machine (Smooth Inside-Pipe Descent -> Reload -> Emerge!)
+    // v0.30.0 USER BUG #1 FIX: Always run self-decaying vertical Screen Shake handler so $011A/$011B NEVER drifts!
+    a.jsr("Mario_UpdateScreenShake");
     a.abs(0xAD, W_PIPE_STATE);
     a.branch(0xF0, "pipe_idle_ok");
     a.jsr("Mario_UpdateWarpPipe");
@@ -1599,8 +1612,8 @@ pub fn assemble_mario_engine_65816() -> Result<Vec<u8>, String> {
     a.branch(0xD0, "finish_land");
     a.imm8(0xA9, 0x01);
     a.abs(0x8D, W_GP_IMPACT);
-    a.imm8(0xA9, 0x0E);
-    a.abs(0x8D, 0x011A);
+    a.imm8(0xA9, 0x08);
+    a.abs(0x8D, W_SHAKE_TMR); // v0.30.0 BUG #1 FIX: self-decaying vertical tremor (ZERO $011A BG2 drift!)
     a.imm8(0xA9, 0x0C);
     a.abs(0x8D, 0x012F);
     a.imm8(0xA9, 0x10);
@@ -1650,8 +1663,8 @@ pub fn assemble_mario_engine_65816() -> Result<Vec<u8>, String> {
     a.label("bobomb_go");
     a.imm8(0xA9, 0x10);
     a.abs(0x8D, W_BOBOMB_CD);
-    a.imm8(0xA9, 0x12);
-    a.abs(0x8D, 0x011A); // Screen Shake!
+    a.imm8(0xA9, 0x0A);
+    a.abs(0x8D, W_SHAKE_TMR); // Self-decaying vertical tremor (ZERO $011A BG2 drift!)
     a.imm8(0xA9, 0x0C);
     a.abs(0x8D, 0x012F); // Heavy Boom SFX!
     a.abs(0xBD, 0x0D10);
@@ -1830,8 +1843,8 @@ pub fn assemble_mario_engine_65816() -> Result<Vec<u8>, String> {
     // Boss Ground Pound Stagger & Final King Bowser Multi-Phase Counterplay!
     a.imm8(0xA9, 0x16);
     a.abs(0x9D, 0x0EA0);
-    a.imm8(0xA9, 0x12);
-    a.abs(0x8D, 0x011A);
+    a.imm8(0xA9, 0x0A);
+    a.abs(0x8D, W_SHAKE_TMR);
     a.abs(0xBD, 0x0E50);
     a.imm8(0xC9, 0x04);
     a.branch(0x90, "gp_boss_reward");
@@ -1846,8 +1859,8 @@ pub fn assemble_mario_engine_65816() -> Result<Vec<u8>, String> {
     a.branch(0xD0, "gp_boss_normal");
     a.imm8(0xA9, 0x20);
     a.abs(0x9D, 0x0EA0);
-    a.imm8(0xA9, 0x18);
-    a.abs(0x8D, 0x011A);
+    a.imm8(0xA9, 0x0E);
+    a.abs(0x8D, W_SHAKE_TMR);
     a.imm8(0xA9, 0x05);
     a.jsr("Mario_AddCoinsAndStar");
     a.imm8(0xA9, 0x0B);
@@ -1896,17 +1909,50 @@ pub fn assemble_mario_engine_65816() -> Result<Vec<u8>, String> {
     a.op(0x60);
 
     // =========================================================================
-    // SUBROUTINE: Mario_CheckWarpPipe & Mario_UpdateWarpPipe (v0.20.0!)
-    // USER BUG #1b & #2 FIXES + BIDIRECTIONAL SMART 5-HUB WARP PIPE NETWORK 2.0!
-    //   - Hub 0: World 1 Yoshi's Island  (0x2C r09 c07 -> X=$08E0 Y=$0B30)  [Next=Hub1(2), Prev=Hub4(13)]
-    //   - Hub 1: Toad Town OPEN PLAZA!   (0x19 r14 c01 -> X=$0220 Y=$07D0)  [Next=Hub2(0), Prev=Hub0(3)]  <-- MOVED OUT OF HEDGE!
-    //   - Hub 2: Vanilla Dome ENEMY-FREE!(0x0B r09 c02 -> X=$0640 Y=$0330)  [Next=Hub3(9), Prev=Hub1(2)]  <-- MOVED OFF DEADROCK!
-    //   - Hub 3: Cheep-Cheep Lake        (0x3E r04 c07 -> X=$0CE0 Y=$0E90)  [Next=Hub4(13),Prev=Hub2(0)]
-    //   - Hub 4: Forest of Illusion      (0x12 r06 c05 -> X=$04A0 Y=$04D0)  [Next=Hub0(3), Prev=Hub3(9)]
-    // Directional Smart Warp Selection while Ground Pounding a Pipe:
-    //   - Holding Up ($F0 & $08)   -> Express Return Home to World 1 Yoshi's Island (Slot 3)!
-    //   - Holding Left ($F0 & $02) -> Previous Hub (Bidirectional reverse loop!)
-    //   - Neutral / Right          -> Next Hub (Forward loop!)
+    // SUBROUTINE: Mario_UpdateScreenShake (v0.30.0 USER BUG #1 PERMANENT FIX!)
+    // ALTTP's $011A/$011B is a PERMANENT signed 16-bit BG2HOFS offset (NOT a timer!).
+    // Writing 0x0E into $011A shifted the ENTIRE game world 14px left forever after
+    // a single Ground Pound (making hedges/pipes appear 14px off from collision!).
+    // This handler ALWAYS locks $011A/$011B = 0x0000 and animates a crisp, self-decaying
+    // vertical ±2px tremor on $011C/$011D that ALWAYS settles back to 0x0000!
+    // =========================================================================
+    a.label("Mario_UpdateScreenShake");
+    a.abs(0x9C, 0x011A); // NEVER let horizontal BG2HOFS drift!
+    a.abs(0x9C, 0x011B);
+    a.abs(0xAD, W_PIPE_STATE);
+    a.branch(0xD0, "shake_zero_y"); // Zero vertical shake immediately during Warp Pipe entry!
+    a.abs(0xAD, W_SHAKE_TMR);
+    a.branch(0xF0, "shake_zero_y");
+    a.abs(0xCE, W_SHAKE_TMR);
+    a.abs(0xAD, W_SHAKE_TMR);
+    a.branch(0xF0, "shake_zero_y");
+    a.imm8(0x29, 0x01);
+    a.branch(0xD0, "shake_neg_y");
+    a.imm8(0xA9, 0x02);
+    a.abs(0x8D, 0x011C); // +2px vertical tremor
+    a.abs(0x9C, 0x011D);
+    a.op(0x60);
+    a.label("shake_neg_y");
+    a.imm8(0xA9, 0xFE);
+    a.abs(0x8D, 0x011C); // -2px vertical tremor
+    a.imm8(0xA9, 0xFF);
+    a.abs(0x8D, 0x011D);
+    a.op(0x60);
+    a.label("shake_zero_y");
+    a.abs(0x9C, W_SHAKE_TMR);
+    a.abs(0x9C, 0x011C);
+    a.abs(0x9C, 0x011D);
+    a.op(0x60);
+
+    // =========================================================================
+    // SUBROUTINE: Mario_CheckWarpPipe & Mario_UpdateWarpPipe (v0.30.0!)
+    // USER BUG #2 & #5 PERMANENT FIX — 100% DRY-LAND 5-HUB WARP PIPE NETWORK
+    // + EXACT CENTER SNAP + BEHIND-PIPE HARDWARE OCCLUSION ($EE=1 + BG2 Pri 1 + OAM Clip)!
+    //   - Hub 0: World 1 Yoshi's Island    (0x2C r09 c07 -> X=$08E0 Y=$0B30) [Slot 3, Next=2, Prev=4]
+    //   - Hub 1: Toad Town OPEN PLAZA      (0x19 r14 c01 -> X=$0220 Y=$07D0) [Slot 2, Next=0, Prev=3]
+    //   - Hub 2: Vanilla Dome Mountain     (0x0B r09 c02 -> X=$0640 Y=$0330) [Slot 0, Next=6, Prev=2]
+    //   - Hub 3: Cheep-Cheep Lagoon Meadow (0x3B r10 c12 -> X=$0780 Y=$0F50) [Slot 6, Next=4, Prev=0] <-- 100% DRY GRASS!
+    //   - Hub 4: Eastern Mushroom Plains   (0x2F r11 c10 -> X=$0F40 Y=$0B70) [Slot 4, Next=3, Prev=6] <-- 100% DRY GRASS!
     // =========================================================================
     a.label("Mario_CheckWarpPipe");
     a.abs(0xAD, W_GP_IMPACT);
@@ -1919,7 +1965,7 @@ pub fn assemble_mario_engine_65816() -> Result<Vec<u8>, String> {
     a.label("pipe_rts_early");
     a.op(0x60);
 
-    // Hub 0: Screen 0x2C (r09 c07, pipe at X=$08E0..$08EF, Y=$0B30..$0B3F -> zone X=$08B8..$08FF, Y=$0B10..$0B60)
+    // Hub 0: Screen 0x2C (r09 c07, pipe at X=$08E0, Y=$0B30 -> zone X=$08B8..$08FF, Y=$0B10..$0B60)
     a.label("pipe_chk_h0");
     a.dp(0xA5, 0x8A);
     a.imm8(0xC9, 0x2C);
@@ -1939,11 +1985,11 @@ pub fn assemble_mario_engine_65816() -> Result<Vec<u8>, String> {
     a.imm8(0xC9, 0x60);
     a.branch(0xB0, "pipe_rts_early");
     a.imm8(0xA9, 0x02); // Next = Slot 2 (Toad Town)
-    a.imm8(0xA0, 0x0D); // Prev = Slot 13 (Forest of Illusion)
+    a.imm8(0xA0, 0x04); // Prev = Slot 4 (Eastern Mushroom Plains)
     a.imm8(0xA2, 0x00); // Hub 0
     a.jmp("pipe_begin_enter");
 
-    // Hub 1: Area 0x18 (Toad Town OPEN PLAZA at 0x19 r14 c01 -> pipe at X=$0220, Y=$07D0 -> zone X=$01E8..$0258, Y=$07A4..$07F8!)
+    // Hub 1: Area 0x18 (Toad Town OPEN PLAZA at 0x19 r14 c01 -> pipe at X=$0220, Y=$07D0 -> zone X=$01E8..$0258, Y=$07A4..$07F8)
     a.label("pipe_chk_h1");
     a.imm8(0xC9, 0x18);
     a.branch(0xD0, "pipe_chk_h2");
@@ -1959,12 +2005,12 @@ pub fn assemble_mario_engine_65816() -> Result<Vec<u8>, String> {
     a.imm8(0xC9, 0x01);
     a.branch(0xD0, "pipe_rts_early");
     a.dp(0xA5, 0x22);
-    a.imm8(0xC9, 0xE8); // X in $01E8..$01FF (just west of plaza arrival!)
+    a.imm8(0xC9, 0xE8);
     a.branch(0x90, "pipe_rts_early");
     a.branch(0x80, "pipe_h1_hit");
     a.label("pipe_h1_x2");
     a.dp(0xA5, 0x22);
-    a.imm8(0xC9, 0x58); // X in $0200..$0257 (covers arrival $0200 AND open plaza pipe $0220!)
+    a.imm8(0xC9, 0x58);
     a.branch(0xB0, "pipe_rts_early");
     a.label("pipe_h1_hit");
     a.imm8(0xA9, 0x00); // Next = Slot 0 (Vanilla Dome Mountain)
@@ -1972,7 +2018,7 @@ pub fn assemble_mario_engine_65816() -> Result<Vec<u8>, String> {
     a.imm8(0xA2, 0x01); // Hub 1
     a.jmp("pipe_begin_enter");
 
-    // Hub 2: Area 0x03 (Vanilla Dome ENEMY-FREE Pipe at 0x0B r09 c02 -> pipe at X=$0640, Y=$0330 -> zone X=$0618..$0688, Y=$0308..$0360!)
+    // Hub 2: Area 0x03 (Vanilla Dome Mountain Pipe at 0x0B r09 c02 -> pipe at X=$0640, Y=$0330 -> zone X=$0618..$0688, Y=$0308..$0360)
     a.label("pipe_chk_h2");
     a.imm8(0xC9, 0x03);
     a.branch(0xD0, "pipe_chk_h3");
@@ -1985,77 +2031,79 @@ pub fn assemble_mario_engine_65816() -> Result<Vec<u8>, String> {
     a.dp(0xA5, 0x22);
     a.imm8(0xC9, 0x18);
     a.branch(0x90, "pipe_rts_mid");
-    a.imm8(0xC9, 0x88); // Covers both pipe ($0640) and arrival ($0678)!
+    a.imm8(0xC9, 0x88);
     a.branch(0xB0, "pipe_rts_mid");
     a.dp(0xA5, 0x20);
     a.imm8(0xC9, 0x08);
     a.branch(0x90, "pipe_rts_mid");
     a.imm8(0xC9, 0x60);
     a.branch(0xB0, "pipe_rts_mid");
-    a.imm8(0xA9, 0x09); // Next = Slot 9 (Cheep-Cheep Lake)
+    a.imm8(0xA9, 0x06); // Next = Slot 6 (Cheep-Cheep Lagoon Dry Meadow 0x3B!)
     a.imm8(0xA0, 0x02); // Prev = Slot 2 (Toad Town)
     a.imm8(0xA2, 0x02); // Hub 2
     a.jmp("pipe_begin_enter");
     a.label("pipe_rts_mid");
     a.op(0x60);
 
-    // Hub 3: Area 0x35 (Cheep-Cheep Lake Pipe at 0x3E r04 c07 -> X=$0C80..$0CFF, Y=$0E58..$0EC8)
+    // Hub 3: Area 0x3B (Cheep-Cheep Lagoon DRY MEADOW Pipe at 0x3B r10 c12 -> pipe at X=$0780, Y=$0F50 -> zone X=$0750..$07B0, Y=$0F20..$0F80)
     a.label("pipe_chk_h3");
-    a.imm8(0xC9, 0x35);
+    a.imm8(0xC9, 0x3B);
     a.branch(0xD0, "pipe_chk_h4");
     a.dp(0xA5, 0x23);
-    a.imm8(0xC9, 0x0C);
+    a.imm8(0xC9, 0x07);
     a.branch(0xD0, "pipe_rts_mid");
     a.dp(0xA5, 0x21);
-    a.imm8(0xC9, 0x0E);
+    a.imm8(0xC9, 0x0F);
     a.branch(0xD0, "pipe_rts_mid");
     a.dp(0xA5, 0x22);
-    a.imm8(0xC9, 0x80);
+    a.imm8(0xC9, 0x50);
     a.branch(0x90, "pipe_rts_mid");
-    a.dp(0xA5, 0x20);
-    a.imm8(0xC9, 0x58);
-    a.branch(0x90, "pipe_rts_mid");
-    a.imm8(0xC9, 0xC8);
+    a.imm8(0xC9, 0xB0);
     a.branch(0xB0, "pipe_rts_mid");
-    a.imm8(0xA9, 0x0D); // Next = Slot 13 (Forest of Illusion)
+    a.dp(0xA5, 0x20);
+    a.imm8(0xC9, 0x20);
+    a.branch(0x90, "pipe_rts_mid");
+    a.imm8(0xC9, 0x80);
+    a.branch(0xB0, "pipe_rts_mid");
+    a.imm8(0xA9, 0x04); // Next = Slot 4 (Eastern Mushroom Plains 0x2F!)
     a.imm8(0xA0, 0x00); // Prev = Slot 0 (Vanilla Dome)
     a.imm8(0xA2, 0x03); // Hub 3
     a.jmp("pipe_begin_enter");
 
-    // Hub 4: Screen 0x12 (Forest of Illusion Pipe at 0x12 r06 c05 -> X=$0478..$04F8, Y=$0498..$0510)
+    // Hub 4: Area 0x2F (Eastern Mushroom Plains DRY MEADOW Pipe at 0x2F r11 c10 -> pipe at X=$0F40, Y=$0B70 -> zone X=$0F10..$0F70, Y=$0B40..$0BA0)
     a.label("pipe_chk_h4");
-    a.imm8(0xC9, 0x12);
-    a.branch(0xD0, "pipe_rts");
+    a.imm8(0xC9, 0x2F);
+    a.branch(0xD0, "pipe_rts_mid");
     a.dp(0xA5, 0x23);
-    a.imm8(0xC9, 0x04);
-    a.branch(0xD0, "pipe_rts");
+    a.imm8(0xC9, 0x0F);
+    a.branch(0xD0, "pipe_rts_mid");
     a.dp(0xA5, 0x21);
-    a.imm8(0xC9, 0x04);
-    a.branch(0xD0, "pipe_rts");
+    a.imm8(0xC9, 0x0B);
+    a.branch(0xD0, "pipe_rts_mid");
     a.dp(0xA5, 0x22);
-    a.imm8(0xC9, 0x78);
-    a.branch(0x90, "pipe_rts");
+    a.imm8(0xC9, 0x10);
+    a.branch(0x90, "pipe_rts_mid");
+    a.imm8(0xC9, 0x70);
+    a.branch(0xB0, "pipe_rts_mid");
     a.dp(0xA5, 0x20);
-    a.imm8(0xC9, 0x98);
-    a.branch(0x90, "pipe_rts");
+    a.imm8(0xC9, 0x40);
+    a.branch(0x90, "pipe_rts_mid");
+    a.imm8(0xC9, 0xA0);
+    a.branch(0xB0, "pipe_rts_mid");
     a.imm8(0xA9, 0x03); // Next = Slot 3 (Yoshi's Island Home)
-    a.imm8(0xA0, 0x09); // Prev = Slot 9 (Cheep-Cheep Lake)
+    a.imm8(0xA0, 0x06); // Prev = Slot 6 (Cheep-Cheep Lagoon Meadow)
     a.imm8(0xA2, 0x04); // Hub 4
 
-    // BEGIN AUTHENTIC SMOOTH WARP PIPE DESCENT! (A = next slot, Y = prev slot, X = hub id 0..4)
+    // BEGIN AUTHENTIC SMW INSIDE-THE-PIPE DESCENT! (A = next slot, Y = prev slot, X = hub id 0..4)
     a.label("pipe_begin_enter");
     a.abs(0x8D, W_PIPE_DST); // Default = Next Hub
     a.op(0x8E); // STX W_PIPE_HUB
     a.code.extend_from_slice(&W_PIPE_HUB.to_le_bytes());
-    // Smart Bidirectional Selection (checks both held D-Pad AND takeoff-latched W_PIPE_STEP / Spin Jump!):
-    //   - Holding Up ($F0 & $08) OR Takeoff-Facing Up (W_PIPE_STEP == 0)     -> Express Return Home (Slot 3 Yoshi's Island)!
-    //   - Holding Left ($F0 & $02) OR Takeoff-Facing Left (W_PIPE_STEP == 4) -> Previous Hub (Bidirectional reverse loop!)
-    //   - Facing/Holding Down or Right -> Next Hub (Forward loop!)
     a.dp(0xA5, 0xF0);
     a.imm8(0x29, 0x08); // Up held?
     a.branch(0xD0, "pipe_sel_home");
     a.abs(0xAD, W_PIPE_STEP);
-    a.branch(0xD0, "pipe_chk_left"); // W_PIPE_STEP == 0x00 means Faced Up at jump takeoff!
+    a.branch(0xD0, "pipe_chk_left");
     a.label("pipe_sel_home");
     a.imm8(0xA9, 0x03); // Express Home to Yoshi's Island!
     a.abs(0x8D, W_PIPE_DST);
@@ -2065,17 +2113,47 @@ pub fn assemble_mario_engine_65816() -> Result<Vec<u8>, String> {
     a.imm8(0x29, 0x02); // Left held?
     a.branch(0xD0, "pipe_sel_prev");
     a.abs(0xAD, W_PIPE_STEP);
-    a.imm8(0xC9, 0x04); // Faced Left at jump takeoff?
+    a.imm8(0xC9, 0x04);
     a.branch(0xD0, "pipe_start_anim");
     a.label("pipe_sel_prev");
     a.op(0x98); // TYA -> Previous Hub!
     a.abs(0x8D, W_PIPE_DST);
 
     a.label("pipe_start_anim");
+    // 1. Zero all BG2 shake offsets immediately so pipe & Mario align pixel-for-pixel!
+    a.abs(0x9C, W_SHAKE_TMR);
+    a.abs(0x9C, 0x011A);
+    a.abs(0x9C, 0x011B);
+    a.abs(0x9C, 0x011C);
+    a.abs(0x9C, 0x011D);
+    // 2. Snap Mario strictly to exact center of this Hub's Pipe Mouth (X_pipe, Y_pipe_top - 22)!
+    //    Table at $22:B3B0 has 4 bytes per Hub: [X_lo, X_hi, Y_start_lo, Y_start_hi] where Y_start = Y_pipe_top - 22!
+    a.abs(0xAD, W_PIPE_HUB);
+    a.op(0x0A); // * 2
+    a.op(0x0A); // * 4
+    a.op(0xAA);
+    a.long(0xBF, MARIO_ENGINE_BANK, PIPE_CENTERS_ADDR);
+    a.dp(0x85, 0x22); // Exact pipe center X lo!
+    a.long(0xBF, MARIO_ENGINE_BANK, PIPE_CENTERS_ADDR + 1);
+    a.dp(0x85, 0x23); // Exact pipe center X hi!
+    a.long(0xBF, MARIO_ENGINE_BANK, PIPE_CENTERS_ADDR + 2);
+    a.dp(0x85, 0x20); // Exact pipe mouth rim start Y lo (Y_pipe_top - 22)!
+    a.long(0xBF, MARIO_ENGINE_BANK, PIPE_CENTERS_ADDR + 3);
+    a.dp(0x85, 0x21); // Exact pipe mouth rim start Y hi!
+                      // Compute exact screen-space Y cutoff (`W_PIPE_CLIP_Y = (Y_pipe_top - $E8) = (Y_start + 22) - $E8`)
+                      // so NMI OAM clipper hides Mario's lower-body 16x16 tile the moment it reaches the pipe rim (ZERO boots below pipe!)
+    a.dp(0xA5, 0x20);
+    a.op(0x18);
+    a.imm8(0x69, 20); // Y_pipe_top - 2px (lip mouth interior line!)
+    a.op(0x38);
+    a.dp(0xE5, 0xE8); // minus BG2 Y scroll low -> exact screen Y of pipe mouth!
+    a.abs(0x8D, W_PIPE_CLIP_Y);
+    // 3. Keep Link's collision layer $EE untouched (layer swap hid Mario behind all BG tiles in Pass 1!).
+    //    The NMI hook forces OBJ Priority 2 so Mario renders above grass (BG Pri 0) but BEHIND the BG2 Pri 1 pipe.
     a.imm8(0xA9, 0x01);
-    a.abs(0x8D, W_PIPE_STATE); // State 1 = Smooth Vertical Pipe Descent!
+    a.abs(0x8D, W_PIPE_STATE); // State 1 = Smooth Inside-Pipe Vertical Descent!
     a.abs(0x8D, 0x02E4); // Lock Link_Control immediately!
-    a.imm8(0xA9, 0x16); // 22 frames: 8 frames clean vertical slide + 14 frames smooth fade-out!
+    a.imm8(0xA9, 0x1E); // 30 frames: 16 frames crisp inside-pipe vertical sink + 14 frames smooth fade-out!
     a.abs(0x8D, W_PIPE_TMR);
     a.abs(0x9C, W_PIPE_STEP);
     a.imm8(0xA9, 0x02);
@@ -2085,7 +2163,7 @@ pub fn assemble_mario_engine_65816() -> Result<Vec<u8>, String> {
     a.label("pipe_rts");
     a.op(0x60);
 
-    // --- ACTIVE WARP PIPE STATE MACHINE (Smooth Vertical Slide -> Forced Blank -> Smooth Vertical Emerge!) ---
+    // --- ACTIVE WARP PIPE STATE MACHINE (Center-Snapped Inside-Pipe Sink -> Forced Blank -> Smooth Emerge!) ---
     a.label("Mario_UpdateWarpPipe");
     a.abs(0xAD, W_PIPE_STATE);
     a.imm8(0xC9, 0x01);
@@ -2098,18 +2176,25 @@ pub fn assemble_mario_engine_65816() -> Result<Vec<u8>, String> {
     a.abs(0x8D, 0x02E4); // Keep controls locked!
     a.imm8(0xA9, 0x02);
     a.dp(0x85, 0x2F); // Stay facing Down!
+                      // Recompute the screen-space pipe-mouth clip line EVERY frame (camera may scroll after the snap!):
+                      // clip = (($20 - W_PIPE_STEP) + 20) - $E8  ==  (Y_pipe_top - 2) - BG2VOFS
+    a.dp(0xA5, 0x20);
+    a.op(0x38);
+    a.abs(0xED, W_PIPE_STEP);
+    a.op(0x18);
+    a.imm8(0x69, 20);
+    a.op(0x38);
+    a.dp(0xE5, 0xE8);
+    a.abs(0x8D, W_PIPE_CLIP_Y);
     a.abs(0xAD, W_PIPE_TMR);
     a.branch(0xF0, "pipe_exec_warp");
     a.abs(0xCE, W_PIPE_TMR);
-    // Smooth pixel-by-pixel downward descent (+1px every 2 frames for first 14 frames -> 7px clean sink!)
-    a.abs(0xAD, W_PIPE_TMR);
-    a.imm8(0x29, 0x01);
-    a.branch(0xD0, "pipe_desc_fade");
+    // Smooth pixel-by-pixel downward descent (+1px per frame for 16 frames -> full 16px clean sink INSIDE pipe mouth!)
     a.abs(0xAD, W_PIPE_STEP);
-    a.imm8(0xC9, 0x07);
+    a.imm8(0xC9, 0x10);
     a.branch(0xB0, "pipe_desc_fade");
     a.abs(0xEE, W_PIPE_STEP);
-    a.dp(0xE6, 0x20); // Slide Y +1px smoothly downward into pipe mouth!
+    a.dp(0xE6, 0x20); // Slide Y +1px smoothly downward INSIDE pipe mouth!
     a.branch(0xD0, "pipe_desc_fade");
     a.dp(0xE6, 0x21);
     a.label("pipe_desc_fade");
@@ -2124,6 +2209,8 @@ pub fn assemble_mario_engine_65816() -> Result<Vec<u8>, String> {
     a.op(0x60);
 
     a.label("pipe_exec_warp");
+    // Restore normal layer $EE = 0 before loading destination Overworld hub!
+    a.dp(0x64, 0xEE);
     // HARDWARE-LEGAL FORCED BLANK ($00:4200=0, $00:420C=0, JSL $00:8919 -> $0D:F988 -> $0A:B8A5 -> $0A:B928)!
     a.imm8(0xA9, 0x00);
     a.long(0x8F, 0x00, 0x4200);
@@ -2993,8 +3080,8 @@ pub fn assemble_mario_engine_65816() -> Result<Vec<u8>, String> {
     // Enter Bowser Phase 2!
     a.imm8(0xA9, 0x01);
     a.abs(0x8D, W_BOWSER_PHASE);
-    a.imm8(0xA9, 0x18);
-    a.abs(0x8D, 0x011A); // Dramatic volcanic tremor!
+    a.imm8(0xA9, 0x0E);
+    a.abs(0x8D, W_SHAKE_TMR); // Dramatic self-decaying vertical volcanic tremor!
     a.imm8(0xA9, 0x04);
     a.jsr("Mario_AddCoinsAndStar");
     a.abs(0xAD, S_QUEST_LO);
@@ -3010,8 +3097,8 @@ pub fn assemble_mario_engine_65816() -> Result<Vec<u8>, String> {
     a.branch(0xB0, "boss_chk_recoil");
     a.imm8(0xA9, 0x02);
     a.abs(0x8D, W_BOWSER_PHASE);
-    a.imm8(0xA9, 0x20);
-    a.abs(0x8D, 0x011A);
+    a.imm8(0xA9, 0x10);
+    a.abs(0x8D, W_SHAKE_TMR);
     a.imm8(0xA9, 0x0E); // Persistent Dragon Coin #14 (Bowser Phase 3!)
     a.jsr("Mario_AwardDragonCoin");
 
@@ -3317,8 +3404,106 @@ pub fn assemble_mario_engine_65816() -> Result<Vec<u8>, String> {
     a.finish()
 }
 
-/// Inject the complete v0.20.0 Native 65c816 Super Mario Engine v2.0 into Bank `$22`
-/// and hook all 3 verified `Link_Main` (`JSL $07:8000`) callers in Bank `$02`.
+/// Build the 20-byte Pipe Mouth Center table (`$22:B3B0`, 5 hubs × `[X_lo, X_hi, Y_start_lo, Y_start_hi]`,
+/// where `Y_start = Y_pipe_top - 22` so Mario's boots touch the exact top lip of the pipe mouth on frame 0!).
+pub fn build_pipe_centers_table() -> Vec<u8> {
+    let hubs: [(u16, u16); 5] = [
+        (0x08E0, 0x0B30 - 22), // Hub 0: Yoshi's Island (0x2C r09 c07 BL)
+        (0x0220, 0x07D0 - 22), // Hub 1: Toad Town Open Plaza (0x19 r14 c01 BL)
+        (0x0640, 0x0330 - 22), // Hub 2: Vanilla Dome Mountain (0x0B r09 c02 BL)
+        (0x0780, 0x0F50 - 22), // Hub 3: Cheep-Cheep Lagoon Meadow (0x3B r10 c12 BL)
+        (0x0F40, 0x0B70 - 22), // Hub 4: Eastern Mushroom Plains (0x2F r11 c10 BL)
+    ];
+    let mut out = Vec::with_capacity(20);
+    for (x, y) in hubs {
+        out.extend_from_slice(&x.to_le_bytes());
+        out.extend_from_slice(&y.to_le_bytes());
+    }
+    out
+}
+
+/// Assemble the v0.30.0 NMI **4-Independent-4bpp-Hero-Bank Switcher + Inside-Pipe OAM Clipper** (`$22:B300`)!
+/// Replaces the 11 bytes at `$00:89C8` (`A9 10 8D 04 43 8D 14 43 8D 24 43`) with `JSL $22:B300` + 7 `NOP`s.
+/// Entry state from `$00:89B1..$00:89C7`: A = 8-bit, X/Y = 16-bit, DP = `$0A00`, DBR = `$00`.
+pub fn assemble_nmi_hero_and_pipe_hook() -> Result<Vec<u8>, String> {
+    let mut a = Asm65816::new(NMI_HERO_HOOK_ADDR);
+    // Hero Bank Lookup Table placed at fixed offset after RTL (loaded via long indexed `$22:xxxx,X`)!
+    // Save P (1B) + 16-bit X (2B)
+    a.op(0x08); // PHP
+    a.op(0xDA); // PHX (16-bit!)
+    a.imm8(0xE2, 0x30); // SEP #$30 (8-bit A/X/Y)
+
+    // 1. Live 4-Independent 4bpp Hero Sprite Bank DMA Switch ($10 Mario, $36 Luigi, $37 Peach, $38 Toad!)
+    a.long(0xAF, 0x7E, S_CHAR_ID);
+    a.imm8(0x29, 0x03);
+    a.op(0xAA); // TAX (0..3)
+                // Inline table lookup at NMI_HERO_HOOK_ADDR + 0xA0 (`$22:B3A0`)!
+    a.long(0xBF, MARIO_ENGINE_BANK, NMI_HERO_HOOK_ADDR + 0x00A0);
+    a.long(0x8F, 0x00, 0x4304); // DMA0 src bank
+    a.long(0x8F, 0x00, 0x4314); // DMA1 src bank
+    a.long(0x8F, 0x00, 0x4324); // DMA2 src bank
+
+    // 2. Inside-Pipe OAM Lower-Body Clipper (runs ONLY during W_PIPE_STATE == 1!)
+    //    Since $00:89C8 runs immediately BEFORE `JSR $83D6` (OAM DMA), any Mario OAM tile
+    //    (`attr & $0E == $0E`, `tile < $40`) gets OBJ Priority 1 (`$10`, behind BG2 Pri 1 Pipe!)
+    //    and any Mario OAM tile whose Y >= W_PIPE_CLIP_Y is hidden (`Y = $F0`) so ZERO boots/legs
+    //    EVER overflow below the 16px-tall pipe!
+    a.long(0xAF, 0x7E, W_PIPE_STATE);
+    a.imm8(0xC9, 0x01);
+    a.branch(0xD0, "nmi_hero_exit");
+
+    a.imm8(0xC2, 0x10); // REP #$10 (16-bit X, 8-bit A)
+    a.op(0xA2); // LDX #$0000
+    a.code.extend_from_slice(&0x0000u16.to_le_bytes());
+
+    a.label("nmi_oam_loop");
+    a.long(0xBF, 0x7E, 0x0803); // OAM attr
+    a.imm8(0x29, 0x0E);
+    a.imm8(0xC9, 0x0E); // Sprite Palette 7 (exclusively Player!)?
+    a.branch(0xD0, "nmi_oam_next");
+    a.long(0xBF, 0x7E, 0x0802); // OAM tile
+    a.imm8(0xC9, 0x40); // Player tiles $00..$3F?
+    a.branch(0xB0, "nmi_oam_next");
+    // Force OBJ Priority 2 (bits 4..5 = 10 -> $20): above BG1/BG2 Pri 0 grass, BEHIND the BG2 Pri 1 Pipe!
+    a.long(0xBF, 0x7E, 0x0803);
+    a.imm8(0x29, 0xCF);
+    a.imm8(0x09, 0x20);
+    a.long(0x9F, 0x7E, 0x0803);
+    // Clip OAM Y >= W_PIPE_CLIP_Y -> hide cleanly offscreen ($F0)!
+    a.long(0xBF, 0x7E, 0x0801);
+    a.long(0xCF, 0x7E, W_PIPE_CLIP_Y);
+    a.branch(0x90, "nmi_oam_next");
+    a.imm8(0xA9, 0xF0);
+    a.long(0x9F, 0x7E, 0x0801);
+
+    a.label("nmi_oam_next");
+    a.op(0xE8); // INX
+    a.op(0xE8);
+    a.op(0xE8);
+    a.op(0xE8);
+    a.op(0xE0); // CPX #$0200
+    a.code.extend_from_slice(&0x0200u16.to_le_bytes());
+    a.branch(0xD0, "nmi_oam_loop");
+
+    a.label("nmi_hero_exit");
+    a.imm8(0xC2, 0x10); // Ensure 16-bit X to match entry PHX!
+    a.op(0xFA); // PLX (16-bit!)
+    a.op(0x28); // PLP (restores original flags: 8-bit A, 16-bit X/Y)
+    a.op(0x6B); // RTL
+
+    let mut bytes = a.finish()?;
+    if bytes.len() > 0xA0 {
+        return Err(format!("NMI hero hook {}B exceeds 0xA0 bytes", bytes.len()));
+    }
+    bytes.resize(0xA0, 0xEA);
+    // 4-byte Hero Bank Table at $22:B3A0: [Mario=$10, Luigi=$36, Peach=$37, Toad=$38]
+    bytes.extend_from_slice(&[0x10, 0x36, 0x37, 0x38]);
+    Ok(bytes)
+}
+
+/// Inject the complete v0.30.0 Native 65c816 Super Mario Engine v3.0 into Bank `$22`,
+/// hook all 3 verified `Link_Main` (`JSL $07:8000`) callers in Bank `$02`,
+/// and hook `$00:89C8` to live-switch all 4 Independent 4bpp Hero Banks + Inside-Pipe OAM Clipper!
 pub fn inject_mario_gameplay_engine(
     rom_zelda: &mut SnesRom,
     session: &mut SwapSession,
@@ -3328,7 +3513,7 @@ pub fn inject_mario_gameplay_engine(
     }
     let mut ops = 0usize;
 
-    // 1. Assemble and write the v0.20.0 65c816 Mario Engine v2.0 into Bank $22:9000 (PC 0x111000)
+    // 1. Assemble and write the v0.30.0 65c816 Mario Engine v3.0 into Bank $22:9000 (PC 0x111000)
     let code = assemble_mario_engine_65816().map_err(|_| RomError::OutOfBounds {
         offset: MARIO_ENGINE_PC,
         len: 0x2000,
@@ -3345,7 +3530,7 @@ pub fn inject_mario_gameplay_engine(
         MARIO_ENGINE_PC,
         code.clone(),
         format!(
-            "Moteur 65c816 Super Mario Limit Break v0.20.0 ($22:9000, {} B) : Garde Collision $29=$FF, Tuyaux Bidirectionnels Fluides, Spin Jump, 4 Héros (Mario/Luigi/Peach/Toad), Cape 360°, Shell->Switch, Bob-omb Chain, SRAM v2 32B",
+            "Moteur 65c816 Super Mario Genesis v0.30.0 ($22:9000, {} B) : Zéro dérive $011A (Bug #1), Tuyau Centré+Clipé Dedans (Bug #2), 5 Hubs Terre Ferme (Bug #5), 4 Banques Héros 4bpp, Spin Jump, SRAM v2",
             code.len()
         ),
         SwapKind::CodePatch {
@@ -3361,7 +3546,7 @@ pub fn inject_mario_gameplay_engine(
         STOMP_TABLE_PC,
         STOMP_TABLE_PC,
         stomp_tbl,
-        "Table Comportement & Stomp Mario v0.20.0 ($22:B000, 256 B) : Goombas/Bob-ombs (1), Spinies/Deadrocks/Thwomps (2), Koopas Shell-Kick (3), Boos Freeze AI (4), Boss Multi-Phase (5), Dry Bones (6)".into(),
+        "Table Comportement & Stomp Mario v0.30.0 ($22:B000, 256 B) : Goombas/Bob-ombs (1), Spinies/Deadrocks/Thwomps (2), Koopas Shell-Kick (3), Boos Freeze AI (4), Boss Multi-Phase (5), Dry Bones (6)".into(),
         SwapKind::CodePatch { byte_count: 256 },
     )?;
     ops += 1;
@@ -3373,12 +3558,70 @@ pub fn inject_mario_gameplay_engine(
         PAL_TABLES_PC,
         PAL_TABLES_PC,
         pals,
-        "Palettes Live 14 Formes & 4 Héros v0.20.0 ($22:B100, 420 B) : Mario, Fire, Ice, Cape, Yoshi, 4 Starman, Luigi, Frog Suit, Princesse Peach, Capitaine Toad & Spin Gleam".into(),
+        "Palettes Live 14 Formes & 4 Héros v0.30.0 ($22:B100, 420 B) : Mario, Fire, Ice, Cape, Yoshi, 4 Starman, Luigi, Frog Suit, Princesse Peach, Capitaine Toad & Spin Gleam".into(),
         SwapKind::PaletteBgr555 { color_count: 210 },
     )?;
     ops += 1;
 
-    // 4. Hook all 3 Bank $02 callers of `JSL $07:8000` (`22 00 80 07` -> `22 00 90 22`)!
+    // 4. Write NMI 4-Hero 4bpp Bank Switcher + Inside-Pipe OAM Clipper at $22:B300 (PC 0x113300)
+    let nmi_hook = assemble_nmi_hero_and_pipe_hook().map_err(|_| RomError::OutOfBounds {
+        offset: NMI_HERO_HOOK_PC,
+        len: 0xB0,
+    })?;
+    session.swap_custom_bytes(
+        rom_zelda,
+        NMI_HERO_HOOK_PC,
+        NMI_HERO_HOOK_PC,
+        nmi_hook.clone(),
+        format!(
+            "Hook NMI 4 Banques Héros 4bpp ($10/$36/$37/$38) + Clipper OAM Tuyau ($22:B300, {} B)",
+            nmi_hook.len()
+        ),
+        SwapKind::CodePatch {
+            byte_count: nmi_hook.len(),
+        },
+    )?;
+    ops += 1;
+
+    // 5. Write 5-Hub Pipe Mouth Center table at $22:B3B0 (PC 0x1133B0, 20 B)
+    let centers = build_pipe_centers_table();
+    session.swap_custom_bytes(
+        rom_zelda,
+        PIPE_CENTERS_PC,
+        PIPE_CENTERS_PC,
+        centers,
+        "Table Centres Embouchure 5 Tuyaux Warp ($22:B3B0, 20 B) : Centrage exact Mario dedans"
+            .into(),
+        SwapKind::CodePatch { byte_count: 20 },
+    )?;
+    ops += 1;
+
+    // 6. Hook `$00:89C8` (`A9 10 8D 04 43 8D 14 43 8D 24 43` -> `JSL $22:B300` + 7 NOPs)!
+    const VANILLA_NMI_BANK: [u8; 11] = [
+        0xA9, 0x10, 0x8D, 0x04, 0x43, 0x8D, 0x14, 0x43, 0x8D, 0x24, 0x43,
+    ];
+    if NMI_PLAYER_DMA_BANK_PC + 11 <= rom_zelda.data.len()
+        && rom_zelda.data[NMI_PLAYER_DMA_BANK_PC..NMI_PLAYER_DMA_BANK_PC + 11] == VANILLA_NMI_BANK
+    {
+        let mut hook_bytes = vec![
+            0x22,
+            (NMI_HERO_HOOK_ADDR & 0xFF) as u8,
+            (NMI_HERO_HOOK_ADDR >> 8) as u8,
+            MARIO_ENGINE_BANK,
+        ];
+        hook_bytes.resize(11, 0xEA); // 7 NOPs
+        session.swap_custom_bytes(
+            rom_zelda,
+            NMI_PLAYER_DMA_BANK_PC,
+            NMI_PLAYER_DMA_BANK_PC,
+            hook_bytes,
+            "Hook NMI DMA Héros ($00:89C8) : Switch live 4 Banques 4bpp ($10 Mario / $36 Luigi / $37 Peach / $38 Toad) + Clip Tuyau".into(),
+            SwapKind::CodePatch { byte_count: 11 },
+        )?;
+        ops += 1;
+    }
+
+    // 7. Hook all 3 Bank $02 callers of `JSL $07:8000` (`22 00 80 07` -> `22 00 90 22`)!
     const VANILLA_JSL: [u8; 4] = [0x22, 0x00, 0x80, 0x07];
     const MARIO_JSL: [u8; 4] = [
         0x22,
@@ -3394,7 +3637,7 @@ pub fn inject_mario_gameplay_engine(
                 pc,
                 MARIO_JSL.to_vec(),
                 format!(
-                    "Hook Boucle Joueur v0.20.0 (PC 0x{pc:06X}) : JSL $07:8000 -> JSL $22:9000 (Super Mario Engine v2.0)"
+                    "Hook Boucle Joueur v0.30.0 (PC 0x{pc:06X}) : JSL $07:8000 -> JSL $22:9000 (Super Mario Engine v3.0)"
                 ),
                 SwapKind::CodePatch { byte_count: 4 },
             )?;
@@ -3431,11 +3674,21 @@ mod tests {
             code.windows(4).any(|w| w == [0x22, 0xA5, 0xB8, 0x0A]),
             "Bidirectional Warp Pipe Network 2.0 must invoke ALTTP native Overworld warp loader JSL $0A:B8A5"
         );
-        // CRITICAL USER BUG #1 REGRESSION GUARD: NEVER emit `STZ $29` (`64 29`) anywhere in engine!
+        // CRITICAL USER BUG #1 REGRESSION GUARD: NEVER emit `STZ $29` (`64 29`) OR raw `STA $011A` (`8D 1A 01`)!
         assert!(
             !code.windows(2).any(|w| w == [0x64, 0x29]),
             "CRITICAL REGRESSION GUARD: `STZ $29` (0x64 0x29) must NEVER appear in Mario Engine (triggers $07:86D2 BPL hedge collision bypass!)"
         );
+        assert!(
+            !code.windows(3).any(|w| w == [0x8D, 0x1A, 0x01]),
+            "CRITICAL USER BUG #1 REGRESSION GUARD: raw `STA $011A` (`8D 1A 01`) must NEVER appear in Mario Engine (permanently shifts BG2HOFS 14px left under hedges & pipes!)"
+        );
+        // Verify NMI 4-Hero Bank Switcher + Inside-Pipe OAM Clipper assembles cleanly!
+        let nmi_hook = assemble_nmi_hero_and_pipe_hook()
+            .expect("NMI 4-Hero Bank Switcher + Inside-Pipe OAM Clipper must assemble");
+        assert_eq!(nmi_hook.len(), 0xA4);
+        assert_eq!(&nmi_hook[0xA0..0xA4], &[0x10, 0x36, 0x37, 0x38]);
+        assert_eq!(build_pipe_centers_table().len(), 20);
         // Must write #$FF into $24, $25, $29 (`A9 FF 85 24 85 25 85 29`)!
         assert!(
             code.windows(8)

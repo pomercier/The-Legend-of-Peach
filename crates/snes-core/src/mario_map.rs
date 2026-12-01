@@ -992,16 +992,17 @@ fn build_transformed_overworld_screen_with_excl(
         const AQUATIC_SEA_PAL: [u16; 3] = [0x0FFC, 0x0EF7, 0x0EFE];
         const VILLAGE_STONE_PAL: [u16; 1] = [0x081B];
 
-        // v0.20.0 USER BUG #1b & #2 FIX — Open, Hedge-Free, 100% Enemy-Free 5-Hub Physical Warp Pipe Network!
-        //   - Screen 0x19 (Toad Town OPEN PLAZA, arrival r13 c00) -> Green Pipe at (r14, c01) [ZERO HEDGE, 0 enemies!]
-        //   - Screen 0x0B (Vanilla Dome Mtn, arrival r09 c03)     -> Green Pipe at (r09, c02) [MOVED OFF Deadrock (10,5)!]
-        //   - Screen 0x3E (Cheep-Cheep Lake, arrival r05 c04)     -> Green Pipe at (r04, c07) [0 enemies!]
-        //   - Screen 0x12 (Forest of Illusion, arrival r07 c07)   -> Green Pipe at (r06, c05) [0 enemies!]
+        // v0.30.0 USER BUG #5 FIX — 100% Dry-Land, Hedge-Free, Water-Free, Enemy-Free 5-Hub Physical Warp Pipe Network!
+        //   - Screen 0x2C (World 1 Yoshi's Island, Slot 3)        -> Green Pipe at (r09, c07) [Pure grass, 0 enemies!]
+        //   - Screen 0x19 (Toad Town OPEN PLAZA, Slot 2)          -> Green Pipe at (r14, c01) [Open plaza, 0 enemies!]
+        //   - Screen 0x0B (Vanilla Dome Mtn, Slot 0)              -> Green Pipe at (r09, c02) [Pure grass 0x001D, 0 enemies!]
+        //   - Screen 0x3B (Cheep-Cheep Lagoon Meadow, Slot 6!)    -> Green Pipe at (r10, c12) [Pure dry grass 0x001D, ZERO water bug!]
+        //   - Screen 0x2F (Eastern Mushroom Plains, Slot 4!)      -> Green Pipe at (r11, c10) [Pure dry grass 0x001D, ZERO water bug!]
         if let Some((pr, pc)) = match screen_id {
             0x19 => Some((14usize, 1usize)),
             0x0B => Some((9usize, 2usize)),
-            0x3E => Some((4usize, 7usize)),
-            0x12 => Some((6usize, 5usize)),
+            0x3B => Some((10usize, 12usize)),
+            0x2F => Some((11usize, 10usize)),
             _ => None,
         } {
             if !scr_blocked[pr][pc] {
@@ -1162,9 +1163,31 @@ pub fn patch_all_mushroom_kingdom_overworld(
     rom_zelda: &mut SnesRom,
     session: &mut SwapSession,
 ) -> Result<(usize, FullWorldAuditReport), RomError> {
+    let mut ops = 0usize;
+
+    // 0. v0.30.0 USER BUG #2 FIX — Upgrade Overworld Warp Pipe Map16 0x21B (`PC 0x0790D8`) from BG Pal 6 (brown stripes!)
+    //    to BG Pal 5 (pure glossy SMW emerald green + white-mint specular shine) + BG2 Priority 1 (`0x2000`) so Mario's
+    //    OBJ Pri 1 sprite genuinely sinks INSIDE & BEHIND the glossy green pipe rim when entering a Warp Pipe!
+    const MAP16_PIPE_PC: usize = OW_MAP16_TO_MAP8_PC + 0x21B * 8;
+    if MAP16_PIPE_PC + 8 <= rom_zelda.data.len() {
+        let pipe_m16: [u16; 4] = [0x35A0, 0x75A0, 0x35B0, 0x75B0];
+        let mut pipe_bytes = Vec::with_capacity(8);
+        for w in pipe_m16 {
+            pipe_bytes.extend_from_slice(&w.to_le_bytes());
+        }
+        session.swap_custom_bytes(
+            rom_zelda,
+            MAP16_PIPE_PC,
+            MAP16_PIPE_PC,
+            pipe_bytes,
+            "Patch Map16 Tuyau Warp 0x21B (0x0790D8) : Palette BG 5 Émeraude SMW (0 marron) + Priorité BG2=1 (descente dedans!)".to_string(),
+            SwapKind::CodePatch { byte_count: 8 },
+        )?;
+        ops += 1;
+    }
+
     let orig_snapshot = rom_zelda.data.clone();
     let enemy_excl = build_ow_enemy_exclusion_map(&orig_snapshot);
-    let mut ops = 0usize;
     let mut reloc_cursor = OW_MAP32_RELOC_START_PC;
     let mut report = FullWorldAuditReport {
         light_world_audited: 0,
@@ -1181,7 +1204,7 @@ pub fn patch_all_mushroom_kingdom_overworld(
     let mut all_orig: Vec<OverworldScreenMap> = Vec::with_capacity(128);
     let mut all_edit: Vec<OverworldScreenMap> = Vec::with_capacity(128);
 
-    for sid in 0u8..=0x82u8 {
+    for sid in 0u8..=0x9Fu8 {
         let Some((orig, edited, changed)) =
             build_transformed_overworld_screen_with_excl(&orig_snapshot, sid, &enemy_excl)
         else {
@@ -1213,7 +1236,7 @@ pub fn patch_all_mushroom_kingdom_overworld(
                             });
                         let is_curated_warp_hub_pipe = matches!(
                             (sid, r_k, c_k),
-                            (0x19, 14, 1) | (0x0B, 9, 2) | (0x3E, 4, 7) | (0x12, 6, 5)
+                            (0x19, 14, 1) | (0x0B, 9, 2) | (0x3B, 10, 12) | (0x2F, 11, 10)
                         );
                         let oq = decode_map32_quads(&orig_snapshot, orig.tiles[k]);
                         let eq = decode_map32_quads(&orig_snapshot, edited.tiles[k]);
@@ -1225,18 +1248,18 @@ pub fn patch_all_mushroom_kingdom_overworld(
                                 let grass_or_bush_to_prop =
                                     is_walkable_or_liftable_m16(&orig_snapshot, oq[q])
                                         && is_walkable_or_liftable_m16(&orig_snapshot, eq[q]);
-                                let orig_pure_walkable = matches!(
+                                // v0.30.0 USER BUG #5 GUARD: STRICTLY FORBID water (0x08/0x09) from ever receiving 0x02D4!
+                                let orig_pure_dry_walkable = matches!(
                                     oa,
                                     Some([0x48, 0x48, 0x48, 0x48])
                                         | Some([0x00, 0x00, 0x00, 0x00])
                                         | Some([0x00, 0x48, 0x48, 0x48])
-                                        | Some([0x08, 0x08, 0x08, 0x08])
                                 );
                                 let grass_to_warp_pipe = (is_open_3x3
                                     && is_pure_walkable_grass_m16(&orig_snapshot, oq[q])
                                     && eq[q] == 0x21B)
                                     || (is_curated_warp_hub_pipe
-                                        && orig_pure_walkable
+                                        && orig_pure_dry_walkable
                                         && (eq[q] == 0x21B || eq[q] == 0x034));
                                 if !identical && !grass_or_bush_to_prop && !grass_to_warp_pipe {
                                     coll_ok = false;

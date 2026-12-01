@@ -1,0 +1,28 @@
+{
+  "version": "v0.30.0",
+  "rom_sha256": "dad8465e421677260efc9f1b58e289ce284627cbb212617cfa90212cec78e27d",
+  "snes_mode": "LoROM Mode $20 (2 MiB / 16 Mbit, 0 enhancement chips, 0 overclock, 0 MSU-1)",
+  "checksum": "0x91D8/0x6E27",
+  "crc32": "0x6F0F8A73",
+  "bank_allocation": {
+    "$00..$1F": "Base ALTTP FR PAL + Patched Engine/UI/Audio/Text + Purged Vanilla Zelda GFX ($11..$18)",
+    "$20..$21": "32 pre-rendered 3D Intro OBJ Frames (64 KiB)",
+    "$22": "Mario Engine v3.0 ($22:9000) + Stomp Table ($22:B000) + 14 Palettes ($22:B100) + NMI 4-Hero Switcher & Pipe Clipper ($22:B300) + Pipe Centers ($22:B3B0)",
+    "$23..$35": "Relocated LZ2 100%-Mario GFX Sheets (0 overlaps, 0 bank-boundary crossings)",
+    "$36": "Independent 28 KiB 4bpp Hero Bank #1 \u2014 Luigi (303 poses)",
+    "$37": "Independent 28 KiB 4bpp Hero Bank #2 \u2014 Princess Peach (303 poses)",
+    "$38": "Independent 28 KiB 4bpp Hero Bank #3 \u2014 Captain Toad (303 poses)",
+    "$39..$3A": "Clean 64 KiB Expansion Reserve",
+    "$3B..$3F": "Relocated Big-Endian LZ2 Overworld Map32 Screens (160 screens)"
+  },
+  "vblank_dma_invariants": {
+    "player_bank_switch_cycles": "< 45 master CPU cycles inside existing NMI $00:89C8",
+    "inside_pipe_oam_clip_active_only_during_pipe_state_1": true,
+    "bg2hofs_011a_permanently_zeroed": true,
+    "bow_wram_safety_08a000_08a2ff_untouched": true,
+    "paired_2bpp_pointers_synchronized": [
+      "0x71==0xDD",
+      "0x72==0xDE"
+    ]
+  }
+}

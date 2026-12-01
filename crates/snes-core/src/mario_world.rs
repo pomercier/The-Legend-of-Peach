@@ -918,7 +918,7 @@ fn patch_smw_bestiary_expansion(
     // Decompress official SMW enemy donor sheets directly from `roms/super_mario_world.sfc`!
     let g03 = load_smw_3bpp_sheet(&donor.data, 0x03).map(|(d, _, _)| d); // Thwomp, Magikoopa
     let g04 = load_smw_3bpp_sheet(&donor.data, 0x04).map(|(d, _, _)| d); // Buzzy, Blargg, Piranha, SpikeTop
-    let g06 = load_smw_3bpp_sheet(&donor.data, 0x06).map(|(d, _, _)| d); // Cheep Cheep, Urchin
+    let _g06 = load_smw_3bpp_sheet(&donor.data, 0x06).map(|(d, _, _)| d); // Cheep Cheep, Urchin
     let g09 = load_smw_3bpp_sheet(&donor.data, 0x09).map(|(d, _, _)| d); // Sumo Bro, Pokey
     let g11 = load_smw_3bpp_sheet(&donor.data, 0x11).map(|(d, _, _)| d); // Big Boo, Eerie
     let g13 = load_smw_3bpp_sheet(&donor.data, 0x13).map(|(d, _, _)| d); // Chargin' Chuck, Hammer Bro
@@ -945,6 +945,234 @@ fn patch_smw_bestiary_expansion(
     let (km_h0, km_b0) = build_kamek_magikoopa_16x16(0);
     let (km_h1, km_b1) = build_kamek_magikoopa_16x16(1);
 
+    // v0.30.0 USER BUG #3 & #4 PERMANENT FIXES:
+    // Hand-crafted, 100% centered, tile-aligned 16x16 SMW sprites replacing ALL bad/sliced donor crops:
+    //   - `spiny_w0/w1/curl`: Ultra-crisp SMW Red Spinies for Vanilla Dome Deadrock (0x27, SP_Pal=6!)
+    //   - `cheep_c0/c1`: Full 16x16 SMW Cheep Cheeps (replaces broken floating eyeballs!)
+    //   - `podoboo0/1`: Centered round 16x16 SMW Podoboo Fireballs (fixes Room 0x077 Kodongo split flame!)
+    //   - `firedino0/1`: Centered 16x16 SMW Fire Dino-Torch (fixes Room 0x077 Kodongo + broken torch blobs!)
+    //   - `chuck_hd/bd`: Clean 16x16 SMW Chargin' Chuck (fixes sliced fragments in raw 0x86!)
+    let parse_3bpp_16 = |rows: [&str; 16]| -> [[u8; 16]; 16] {
+        let mut g = [[0u8; 16]; 16];
+        for (y, r) in rows.iter().enumerate() {
+            for (x, ch) in r.bytes().take(16).enumerate() {
+                g[y][x] = match ch {
+                    b'1'..=b'7' => ch - b'0',
+                    _ => 0,
+                };
+            }
+        }
+        g
+    };
+
+    // Crisp SMW Red Spiny (SP_Pal=6: 5=black outline, 1=snow-white spikes/rim/eyes, 6=bright red shell, 7=deep red shade, 4=gold face/boots, 3=amber shade!)
+    let spiny_w0 = parse_3bpp_16([
+        "......5..5......",
+        ".....515515.....",
+        "...5511551155...",
+        "..515666666515..",
+        ".51156666675115.",
+        "..556666667755..",
+        ".56666666677765.",
+        "5666666667777765",
+        "5111111111111115",
+        ".54451544515445.",
+        ".54455544555335.",
+        "..544444443355..",
+        "..55444444355...",
+        "..5345...5345...",
+        ".53445...5345...",
+        ".55555...5555...",
+    ]);
+    let spiny_w1 = parse_3bpp_16([
+        "......5..5......",
+        ".....515515.....",
+        "...5511551155...",
+        "..515666666515..",
+        ".51156666675115.",
+        "..556666667755..",
+        ".56666666677765.",
+        "5666666667777765",
+        "5111111111111115",
+        ".54451544515445.",
+        ".54455544555335.",
+        "..544444443355..",
+        "...5544444355...",
+        "...5345.5345....",
+        "...5344553445...",
+        "...5555555555...",
+    ]);
+    let spiny_curl = parse_3bpp_16([
+        "......5..5......",
+        ".....515515.....",
+        "...5511551155...",
+        "..515666666515..",
+        ".51156666675115.",
+        ".55666666677755.",
+        "5156661166777515",
+        "5115666667775115",
+        ".55666666777755.",
+        ".51566677777515.",
+        "..551567775155..",
+        "...5115555115...",
+        "....55155155....",
+        "......5..5......",
+        "................",
+        "................",
+    ]);
+
+    // Crisp SMW Cheep Cheep (16x16 complete swimming fish — ZERO floating eyeballs!)
+    let cheep_c0 = parse_3bpp_16([
+        "......55555.....",
+        "....554444455...",
+        "...54466666645..",
+        "..5666611666665.",
+        ".566661516666655",
+        "5446661516666115",
+        "5446666116661115",
+        "5566666666661115",
+        ".56666666666115.",
+        ".56666444666655.",
+        "..56644444665...",
+        "..51111111115...",
+        "...511111115....",
+        "....5511155.....",
+        "......555.......",
+        "................",
+    ]);
+    let cheep_c1 = parse_3bpp_16([
+        "......55555.....",
+        "....554444455...",
+        "...54466666645..",
+        "..5666611666665.",
+        ".566661516666655",
+        "5446661516666655",
+        "544666611666665.",
+        "55666666666665..",
+        ".5666611666655..",
+        ".5666111166645..",
+        "..56611114665...",
+        "..51111111115...",
+        "...511111115....",
+        "....5511155.....",
+        "......555.......",
+        "................",
+    ]);
+
+    // Crisp 100% CENTERED 16x16 SMW Podoboo Fireballs (2 animated flame frames — fixes Room 0x077 split flame!)
+    let podoboo0 = parse_3bpp_16([
+        ".......5........",
+        "......565.......",
+        "....5.5465.5....",
+        "...5654466565...",
+        "...5644144665...",
+        "..564411144665..",
+        "..564111114665..",
+        ".56441511514665.",
+        ".56441511514665.",
+        ".56441111114665.",
+        "..564411114465..",
+        "..566444444665..",
+        "...5664444665...",
+        "....56666665....",
+        ".....555555.....",
+        "................",
+    ]);
+    let podoboo1 = parse_3bpp_16([
+        ".....5....5.....",
+        "....565..565....",
+        "....54655645....",
+        "...5644664465...",
+        "..564414414465..",
+        "..564111111465..",
+        ".56441111114465.",
+        ".56411511511465.",
+        ".56411511511465.",
+        ".56441111114465.",
+        "..564411114465..",
+        "..566444444665..",
+        "...5664444665...",
+        "....56666665....",
+        ".....555555.....",
+        "................",
+    ]);
+
+    // Crisp 100% CENTERED 16x16 SMW Fire Dino-Torch (2 animated frames — fixes Room 0x077 Kodongo & torch blobs!)
+    let firedino0 = parse_3bpp_16([
+        ".....5555.......",
+        "....5446655.....",
+        "...546666665....",
+        "..56611666665...",
+        ".5666156666665..",
+        "56666116666775..",
+        "56666666667745..",
+        ".5555666667445..",
+        "....511666645...",
+        "...5111666665...",
+        "...5111666675...",
+        "....51166675....",
+        "....56655665....",
+        "...5445..5445...",
+        "...5555..5555...",
+        "................",
+    ]);
+    let firedino1 = parse_3bpp_16([
+        ".....5555.......",
+        "....5446655.....",
+        "...546666665....",
+        "..56611666665...",
+        ".5666156666665..",
+        "56666116666775..",
+        "56666666667745..",
+        ".5555666667445..",
+        "....511666645...",
+        "...5111666665...",
+        "...5111666675...",
+        "....51166675....",
+        ".....566665.....",
+        "....54455445....",
+        "....55555555....",
+        "................",
+    ]);
+
+    // Crisp 16x16 SMW Chargin' Chuck head & armored body (replaces sliced raw 0x86 fragments!)
+    let chuck_clean_h = parse_3bpp_16([
+        "....55555555....",
+        "..556661166655..",
+        ".56666111166665.",
+        ".56666611666665.",
+        "5666666666666665",
+        "5555555555555555",
+        "5115441551445115",
+        "5154445445444515",
+        "5154444444444515",
+        ".55445555554455.",
+        "..544444444445..",
+        "...5544444455...",
+        ".....555555.....",
+        "................",
+        "................",
+        "................",
+    ]);
+    let chuck_clean_b = parse_3bpp_16([
+        "..555555555555..",
+        ".51116666661115.",
+        "5111166116611115",
+        "5111566116651115",
+        "5555566666655555",
+        "..566666666665..",
+        "..566666666665..",
+        "..511111111115..",
+        "..511115511115..",
+        "..51115..51115..",
+        "..56665..56665..",
+        ".534445..544435.",
+        ".555555..555555.",
+        "................",
+        "................",
+        "................",
+    ]);
+
     // Extract 100% VISUALLY VERIFIED 16x16 SMW donor enemy frames from `smw_donors.png`
     // (ZERO `[X]` placeholder tiles — every single `(tx, ty)` coordinate verified pixel-by-pixel!)
     let buzzy1 = g04
@@ -963,14 +1191,8 @@ fn patch_smw_bestiary_expansion(
         .as_deref()
         .map(|g| smw_tile(g, 2, 6, &LUT_SMW_STD))
         .unwrap_or(chomp0);
-    let blargg1 = g24
-        .as_deref()
-        .map(|g| smw_tile(g, 10, 4, &LUT_SMW_ALT))
-        .unwrap_or(spark0);
-    let blargg2 = g24
-        .as_deref()
-        .map(|g| smw_tile(g, 12, 4, &LUT_SMW_ALT))
-        .unwrap_or(spark1);
+    let blargg1 = podoboo0;
+    let blargg2 = podoboo1;
     let spiketop1 = g04
         .as_deref()
         .map(|g| smw_tile(g, 12, 0, &LUT_SMW_STD))
@@ -979,14 +1201,8 @@ fn patch_smw_bestiary_expansion(
         .as_deref()
         .map(|g| smw_tile(g, 14, 0, &LUT_SMW_STD))
         .unwrap_or(buzzy2);
-    let cheep1 = g06
-        .as_deref()
-        .map(|g| smw_tile(g, 10, 4, &LUT_SMW_STD))
-        .unwrap_or(ice0);
-    let cheep2 = g06
-        .as_deref()
-        .map(|g| smw_tile(g, 12, 4, &LUT_SMW_STD))
-        .unwrap_or(ice1);
+    let cheep1 = cheep_c0;
+    let cheep2 = cheep_c1;
     let sumo1 = g09
         .as_deref()
         .map(|g| smw_tile(g, 0, 0, &LUT_SMW_STD))
@@ -1011,14 +1227,8 @@ fn patch_smw_bestiary_expansion(
         .as_deref()
         .map(|g| smw_tile(g, 10, 2, &LUT_SMW_STD))
         .unwrap_or(chomp1);
-    let chuck_h = g13
-        .as_deref()
-        .map(|g| smw_tile(g, 12, 0, &LUT_SMW_STD))
-        .unwrap_or(ice0);
-    let chuck_b = g13
-        .as_deref()
-        .map(|g| smw_tile(g, 12, 2, &LUT_SMW_STD))
-        .unwrap_or(ice1);
+    let chuck_h = chuck_clean_h;
+    let chuck_b = chuck_clean_b;
     let hbro_h = g13
         .as_deref()
         .map(|g| smw_tile(g, 14, 0, &LUT_SMW_STD))
@@ -1047,14 +1257,8 @@ fn patch_smw_bestiary_expansion(
         .as_deref()
         .map(|g| smw_tile(g, 2, 4, &LUT_SMW_STD))
         .unwrap_or(rex_b);
-    let torch1 = g23
-        .as_deref()
-        .map(|g| smw_tile(g, 0, 2, &LUT_SMW_ALT))
-        .unwrap_or(spark0);
-    let torch2 = g23
-        .as_deref()
-        .map(|g| smw_tile(g, 2, 2, &LUT_SMW_ALT))
-        .unwrap_or(spark1);
+    let torch1 = firedino0;
+    let torch2 = firedino1;
     let mecha1 = g24
         .as_deref()
         .map(|g| smw_tile(g, 0, 0, &LUT_SMW_STD))
@@ -1072,27 +1276,93 @@ fn patch_smw_bestiary_expansion(
         .map(|g| smw_tile(g, 10, 4, &LUT_SMW_STD))
         .unwrap_or(turret1);
 
-    // 1. sp:10 (raw 0x83) — Mountain/Water Lynel, Tektite, Zora, Poe -> Dino Rhino, Buzzy, Cheep, Boo!
+    // USER BUG #3 PALETTE FIX: Reassign Vanilla Dome Deadrock (Sprite 0x27) Props3 at PC 0x06B2E0
+    // from 0x1B (purple/pink stone palette SP_Pal=5!) to 0x17 (GLOBAL SP_Pal=3: 1=white, 2=yellow, 3=orange,
+    // 4=skin, 5=dark outline, 6=red #FF3131, 7=deep red #BD1010 — identical in every area!).
+    // Pass 1 proved SP_Pal=6 is the area-dependent aux row (renders GREY in Vanilla Dome), so it was rejected.
+    const DEADROCK_PROPS3_PC: usize = 0x06B2B9 + 0x27;
+    if DEADROCK_PROPS3_PC < rom_z.data.len() && rom_z.data[DEADROCK_PROPS3_PC] == 0x1B {
+        sess.swap_custom_bytes(
+            rom_z,
+            DEADROCK_PROPS3_PC,
+            DEADROCK_PROPS3_PC,
+            vec![0x17],
+            "Patch Palette Deadrock 0x27 (0x06B2E0 : 0x1B -> 0x17) : Spiny Rouge SMW (palette globale 3, piques blanches)".into(),
+            crate::swapper::SwapKind::CodePatch { byte_count: 1 },
+        )?;
+        ops += 1;
+    }
+
+    // Build 32x32 SMW Spiked Iron Bowser Rolling Boulder (4 quadrants -> replaces vanilla Zelda boulder at 0x83 (12..15,0..3)!)
+    let mut boulder32 = [[0u8; 32]; 32];
+    for y in 0..32isize {
+        for x in 0..32isize {
+            let dx = x - 15;
+            let dy = y - 15;
+            let d2 = dx * dx + dy * dy;
+            if d2 <= 215 {
+                let c = if d2 >= 180 {
+                    5 // crisp dark iron/charcoal outline
+                } else if (dx + 5) * (dx + 5) + (dy + 5) * (dy + 5) <= 22
+                    || (((dx.abs() <= 1 && dy.abs() <= 13) || (dy.abs() <= 1 && dx.abs() <= 13))
+                        && ((x + y) & 1) == 0)
+                {
+                    1 // bright white specular metallic highlight & iron rivet studs
+                } else if dx + dy < -2 {
+                    4 // lit stone/iron upper facet
+                } else {
+                    5 // deep shaded dark iron sphere
+                };
+                boulder32[y as usize][x as usize] = c;
+            }
+        }
+    }
+    // Add 4 white metallic spikes on N/S/E/W rim!
+    for &(sx, sy) in &[(15, 1), (15, 29), (1, 15), (29, 15)] {
+        for dy in -1..=1isize {
+            for dx in -1..=1isize {
+                let px = (sx + dx).clamp(0, 31) as usize;
+                let py = (sy + dy).clamp(0, 31) as usize;
+                boulder32[py][px] = if dx == 0 && dy == 0 { 1 } else { 5 };
+            }
+        }
+    }
+    let slice_boulder = |ox: usize, oy: usize| -> [[u8; 16]; 16] {
+        let mut q = [[0u8; 16]; 16];
+        for y in 0..16 {
+            for x in 0..16 {
+                q[y][x] = boulder32[oy + y][ox + x];
+            }
+        }
+        q
+    };
+
+    // 1. sp:10 (raw 0x83) — Vanilla Dome Mountain: SMW Red Spinies (Deadrock 0x27!), Cheep Cheeps, Boos & 32x32 Spiked Bowser Boulder!
     if patch_alttp_raw_sheet_pub(
         rom_z,
         sess,
         0x83,
-        "Bestiaire Montagne/Eau (sp:10) ← Dino Rhino, Buzzy Beetle, Cheep Cheep & Boo SMW",
+        "Bestiaire Montagne/Eau (sp:10) ← Spinies Rouges SMW (Bug #3), Cheep Cheeps, Boos & Rocher Épineux 32x32",
         free_cursor,
         free_end,
         &|raw| {
             write_3bpp_16x16_pub(raw, 0, 0, &dino_h);
             write_3bpp_16x16_pub(raw, 0, 2, &dino_b);
-            write_3bpp_16x16_pub(raw, 2, 0, &buzzy1);
-            write_3bpp_16x16_pub(raw, 4, 0, &buzzy2);
+            write_3bpp_16x16_pub(raw, 2, 0, &spiny_w0);
+            write_3bpp_16x16_pub(raw, 4, 0, &spiny_w1);
             write_3bpp_16x16_pub(raw, 6, 0, &cheep1);
             write_3bpp_16x16_pub(raw, 8, 0, &cheep2);
             write_3bpp_16x16_pub(raw, 10, 0, &boo1);
-            write_3bpp_16x16_pub(raw, 2, 2, &flip_h_16x16_pub(&buzzy1));
-            write_3bpp_16x16_pub(raw, 4, 2, &flip_h_16x16_pub(&buzzy2));
+            write_3bpp_16x16_pub(raw, 2, 2, &spiny_curl);
+            write_3bpp_16x16_pub(raw, 4, 2, &flip_h_16x16_pub(&spiny_w0));
             write_3bpp_16x16_pub(raw, 6, 2, &flip_h_16x16_pub(&cheep1));
             write_3bpp_16x16_pub(raw, 8, 2, &boo2);
             write_3bpp_16x16_pub(raw, 10, 2, &boo1);
+            // Replace 32x32 vanilla Zelda rolling boulder at (12..15, 0..3) with Spiked Iron Bowser Boulder!
+            write_3bpp_16x16_pub(raw, 12, 0, &slice_boulder(0, 0));
+            write_3bpp_16x16_pub(raw, 14, 0, &slice_boulder(16, 0));
+            write_3bpp_16x16_pub(raw, 12, 2, &slice_boulder(0, 16));
+            write_3bpp_16x16_pub(raw, 14, 2, &slice_boulder(16, 16));
         },
     )? {
         ops += 1;
@@ -1479,12 +1749,16 @@ fn patch_smw_bestiary_expansion(
         ops += 1;
     }
 
-    // 16. sp:2A (raw 0x9D) — Dungeon Terrorpin (Flip-Turtle) & Kodongo -> Spiny Shells & Blargg/Podoboo!
+    // 16. sp:2A (raw 0x9D) — USER BUG #4 FIX: Dungeon Terrorpin, Kodongo & KodongoFire!
+    //     Every 16x16 slot is 100% self-contained & centered (ZERO sliced half-flames, ZERO leftover Zelda tiles!):
+    //       (0..7,0..3)=Spike Tops & Buzzy Beetles, (8,0..3)=SMW Fire-Sparks,
+    //       (10,0)/(12,0)=Centered SMW Podoboo Fireballs, (10,2)/(12,2)=Centered SMW Fire Dino-Torch walkers,
+    //       (14,0)/(14,2)=SMW Sparky Bumpers!
     if patch_alttp_raw_sheet_pub(
         rom_z,
         sess,
         0x9D,
-        "Bestiaire Donjons 8/8 (sp:2A) ← Carapaces Spiny & Blargg SMW",
+        "Bestiaire Donjons 8/8 (sp:2A) ← Bug #4 Fix: Podoboo Centrés, Dino-Torch, Spike Tops & Sparky SMW",
         free_cursor,
         free_end,
         &|raw| {
@@ -1492,15 +1766,17 @@ fn patch_smw_bestiary_expansion(
             write_3bpp_16x16_pub(raw, 2, 0, &spiketop2);
             write_3bpp_16x16_pub(raw, 4, 0, &buzzy1);
             write_3bpp_16x16_pub(raw, 6, 0, &buzzy2);
+            write_3bpp_16x16_pub(raw, 8, 0, &spark0);
             write_3bpp_16x16_pub(raw, 0, 2, &flip_h_16x16_pub(&spiketop1));
             write_3bpp_16x16_pub(raw, 2, 2, &flip_h_16x16_pub(&spiketop2));
             write_3bpp_16x16_pub(raw, 4, 2, &flip_h_16x16_pub(&buzzy1));
             write_3bpp_16x16_pub(raw, 6, 2, &flip_h_16x16_pub(&buzzy2));
+            write_3bpp_16x16_pub(raw, 8, 2, &spark1);
             write_3bpp_16x16_pub(raw, 10, 0, &blargg1);
             write_3bpp_16x16_pub(raw, 12, 0, &blargg2);
             write_3bpp_16x16_pub(raw, 14, 0, &spark0);
-            write_3bpp_16x16_pub(raw, 10, 2, &flip_h_16x16_pub(&blargg1));
-            write_3bpp_16x16_pub(raw, 12, 2, &flip_h_16x16_pub(&blargg2));
+            write_3bpp_16x16_pub(raw, 10, 2, &firedino0);
+            write_3bpp_16x16_pub(raw, 12, 2, &firedino1);
             write_3bpp_16x16_pub(raw, 14, 2, &spark1);
         },
     )? {

@@ -7,7 +7,7 @@
 </p>
 
 <h1 align="center">THE LEGEND OF PEACH</h1>
-<h3 align="center">A Mario to the Mushroom Kingdom — v0.20.0 Project Nintendo Limit Break</h3>
+<h3 align="center">A Mario to the Mushroom Kingdom — v0.30.0 Project Mario Genesis</h3>
 
 <p align="center">
   <strong>Two legendary SNES worlds. One genuine Super Mario action-adventure built on native 65c816 hardware.</strong>
@@ -30,15 +30,36 @@
 
 ---
 
-**The Legend of Peach: A Mario to the Mushroom Kingdom** transforms *The Legend of Zelda: A Link to the Past* into a genuine top-down **Super Mario** SNES action-adventure — powered by **Mario Engine v2.0** (`$22:9000`, `14` live BGR555 palettes = `420 B`), featuring **4 Playable Heroes (`Down + L + R`: Super Mario, Luigi, Princess Peach with 28-frame SMB2 Floating Dress Hover & Captain Toad with agile hop, `+2` Throw Coin & Star regeneration)**, **SMW Spin Jump (`R`: safe Spiny/Thwomp bounce & Dry Bones shatter)**, **6-frame Jump Input Buffer**, **Cape Mario 360° Spin Attack (`->` flips Dungeon SMW ON/OFF Switches)**, **Koopa/Buzzy Shell `->` ON/OFF Switch & Bob-omb 56px Chain Blast**, **Bidirectional Smart 5-Hub Warp Pipe Network 2.0** (input-locked smooth descent, coordinate-safe `$24` Z-hop emergence, `Right/Down` = Next, `Left` = Reverse, `Up` = Express Home — 4-hop live tour verified on cycle-accurate `bsnes`!), **Toad Town Golden Super Star Monument (`ZRI = 0.5%`, zero weathervane bird)**, **Clean Vanilla Dome Terracotta Boulders (0 olive halos)**, **Global 128-Screen Bank `$09` Enemy-Spawn Exclusion (0 overlaps)**, **Versioned 32-Byte Checksummed SRAM Schema v2 (`$7E:F400..$7E:F41F`, lossless `v0.10.0` migration + corruption recovery + 3-slot isolation)**, **ALL `128/128` LW+DW + 3 Special Areas (`131/160`) transformed**, **ALL `8/8` Bespoke Koopaling & Bowser Fortresses**, **`0` Zelda terms across all 372 French messages**, and **`15 / 15 VISUAL_PASS + AUDIO_PASS`** (`26` independent honest quality dimensions in [`docs/QUALITY_SCORES.json`](docs/QUALITY_SCORES.json)).
+**The Legend of Peach: A Mario to the Mushroom Kingdom** transforms *The Legend of Zelda: A Link to the Past* into a genuine top-down **Super Mario** SNES action-adventure — achieving **TOTAL ZELDA GRAPHICAL ERADICATION (`223 / 223` raw GFX sheets PURE, `0` Zelda residual tiles, `209` unreferenced vanilla Zelda compressed GFX blocks / `230,879 B` safely zeroed in Banks `$11..$18`)**, **4 Completely Independent 28 KiB 4bpp Hero Sprite Banks** live-switched on every NMI via `$00:89C8 -> JSL $22:B300` (**Bank `$10` Super Mario**, **Bank `$36` Taller Slim Luigi**, **Bank `$37` Real-Gown Crowned Princess Peach**, and **Bank `$38` Bulbous-Spotted-Cap Captain Toad** — all 303 poses each!), **Mario Engine v3.0** (`$22:9000`, `14` live BGR555 palettes = `420 B`), **ALL 5 User-Reported Bugs permanently fixed & live-verified** (`$011A == 0` zero BG2HOFS hedge shift, BG Pal 5 Glossy Emerald SMW Warp Pipe + centered inside-pipe descent & NMI OAM lower-body clipper, Global `SP_Pal = 3` Vanilla Dome SMW Crimson Red Spinies, centered Room `0x077` SMW Podoboo Fireballs & Fire Dino-Torch, and 5 dry-land Warp Pipe Hubs with zero water pipes across all 160 screens), **`22 / 22 VISUAL_PASS + AUDIO_PASS`** on `mednafen:snes_faust` and cycle-accurate `mednafen:snes` (`bsnes-accuracy`), and bit-for-bit identical 4-hop SRAM v2 parity (`docs/MARIO_GENESIS_QUALITY_REPORT.md`).
 
-Powered by a pure, headless **Rust** binary transformation engine, the project reads your own legally obtained original backups of *A Link to the Past* and *Super Mario World*, applies **773 verified SNES hardware patches** across **18 rules** (`52` audited compressed graphics sheets, all `303` player DMA poses remapped cleanly in Bank `$00`/`$0D`/`$10`, native 65c816 Mario Engine v2.0 in Bank `$22:9000..$22:B2A3`, `131` transformed Overworld areas across Banks `$3B..$3F` verified against hardware `$00:FBD9` collision & Bank `$09` enemy spawns with `0` overlaps, 100%-cleansed 372-message French narrative, 19 native N-SPC musical themes + 7 native SPC700 Mario SFX), and outputs a **bit-for-bit deterministic 2 MiB SNES LoROM cartridge image** (`SHA-256: 5e9c06a5db1ffc6be4879e258fa914bfdd56db101455082c7d2fb711df9cb910`, Checksum `0x5547 / 0xAAB8`, CRC32 `7A5A145B`).
+Powered by a pure, headless **Rust** binary transformation engine and the permanent 4-layer anti-bypass **Mario Asset Purity Engine** (`purity_engine.rs`), the project reads your own legally obtained original backups of *A Link to the Past* and *Super Mario World*, applies **1,845 verified SNES hardware patches** across **20 rules** (`223 / 223` audited raw GFX sheets, `4` independent 28 KiB 4bpp Hero Banks, native 65c816 Mario Engine v3.0 in Bank `$22`, `131` transformed Overworld areas across Banks `$3B..$3F` with `0` overlaps, 100%-cleansed 372-message French narrative, 19 native N-SPC musical themes + 7 native SPC700 Mario SFX), and outputs a **bit-for-bit deterministic 2 MiB SNES LoROM cartridge image** (`SHA-256: dad8465e421677260efc9f1b58e289ce284627cbb212617cfa90212cec78e27d`, Checksum `0x91D8 / 0x6E27`, CRC32 `6F0F8A73`).
 
 > **Zero Copyrighted ROMs Included:** This repository contains **only original Rust source code, tooling, and documentation**. You must provide your own legal personal backups of both required SNES games to build the crossover locally. See [Required Original Games](#required-original-games).
 
 ---
 
-## Gameplay Showcase (`v0.20.0 — Project Nintendo Limit Break`)
+## Gameplay Showcase (`v0.30.0 — Project Mario Genesis`)
+
+All screenshots below are **100% authentic, unretouched live captures** from the locally built deterministic `v0.30.0` ROM (`SHA-256: dad8465e...ec78e27d`) running in **Mednafen (`snes_faust` and cycle-accurate `snes` / bsnes)**.
+
+<p align="center">
+  <img src="docs/media/screenshots/29_v0300_mario_genesis_gallery.png" alt="16-panel live showcase of v0.30.0 Project Mario Genesis across all 5 bug fixes, 4 independent hero banks, Overworld biomes, dungeons and King Bowser" width="95%" /><br />
+  <sub><strong>Project Mario Genesis (<code>v0.30.0</code> — <code>223/223 PURE MARIO SHEETS</code> | <code>0 ZELDA TILES</code> | <code>22 / 22 VISUAL_PASS + AUDIO_PASS</code>)</strong> — Glossy Emerald SMW Warp Pipe (BG Pal 5) with centered inside-pipe descent, Vanilla Dome SMW Crimson Red Spinies (<code>0x17</code>) &amp; dark iron boulders, Room <code>0x077</code> SMW Podoboo Fireballs &amp; Fire Dino-Torch, 4 Independent 28 KiB 4bpp Hero Sprite Banks (<code>$10</code> Mario, <code>$36</code> Luigi, <code>$37</code> Peach, <code>$38</code> Toad), Title 3D Trio, French Start Menu with 100% Mario Items, Dry-Land Hub 4 (<code>0x2F</code>), Bowser's Volcanic Dark World, Peach's Castle, Morton &amp; Dry Bones Fortresses, and cycle-accurate <code>bsnes</code> Final King Bowser.</sub>
+</p>
+
+<p align="center">
+  <img src="docs/media/screenshots/30_v0300_four_heroes_showcase.png" alt="4 Independent 28 KiB 4bpp Hero Sprite Banks: Super Mario ($10), Luigi ($36), Princess Peach ($37), Captain Toad ($38)" width="95%" /><br />
+  <sub><strong>Four Completely Independent 28 KiB 4bpp Hero Sprite Banks (Live NMI <code>$00:89C8 -&gt; JSL $22:B300</code> Bank Switch)</strong> — Not palette swaps: Bank <code>$10</code> Super Mario, Bank <code>$36</code> taller/slimmer Luigi with L-cap, Bank <code>$37</code> Princess Peach with sculpted golden crown, flowing blonde hair &amp; flared rose-pink gown, and Bank <code>$38</code> Captain Toad with oversized white-and-red spotted mushroom dome cap &amp; explorer vest.</sub>
+</p>
+
+<p align="center">
+  <img src="docs/media/screenshots/31_v0300_before_after_comparison.png" alt="Real side-by-side emulator Before (v0.20.0) vs After (v0.30.0 Project Mario Genesis) comparison" width="95%" /><br />
+  <sub><strong>Real Emulator Before (<code>v0.20.0</code>) vs After (<code>v0.30.0 Project Mario Genesis</code>) Comparison</strong> — Direct empirical proof: brown pipe stripes &amp; outside-pipe overflow vs Glossy Emerald Pipe (BG Pal 5) + centered inside-pipe descent; Bug #1 post-GP <code>$011A</code> BG2HOFS shift onto hedge vs <code>$011A == 0</code> exact alignment; Bug #3 purple/pink Deadrock blobs vs SMW Crimson Red Spinies with white spikes; and palette-swapped heroes vs genuinely independent 28 KiB Princess Peach gown &amp; crown bank (<code>$37</code>).</sub>
+</p>
+
+---
+
+### Previous Milestone Showcase (`v0.20.0 — Project Nintendo Limit Break`)
 
 All screenshots below are **100% authentic, unretouched live captures** from the locally built deterministic `v0.20.0` ROM (`SHA-256: 5e9c06a5...df9cb910`) running in **Mednafen (`snes_faust` and cycle-accurate `snes` / bsnes)**.
 

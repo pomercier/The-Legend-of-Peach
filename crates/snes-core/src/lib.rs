@@ -16,6 +16,8 @@ pub mod export;
 pub mod graphics;
 pub mod mario_bosses;
 pub mod mario_engine;
+pub mod mario_genesis;
+pub mod mario_heroes;
 pub mod mario_intro;
 pub mod mario_map;
 pub mod mario_music;
@@ -25,6 +27,7 @@ pub mod mario_world;
 pub mod memory;
 pub mod mixer;
 pub mod profile;
+pub mod purity_engine;
 pub mod rom;
 pub mod swapper;
 pub mod universal;
@@ -1251,7 +1254,7 @@ mod tests {
             let audit = super::mixer::audit_legend_of_peach_output(&zelda, &target, &session)
                 .expect("audit_legend_of_peach_output must pass");
             assert_eq!(audit.output_size_bytes, 2_097_152);
-            assert_eq!(audit.verified_raw_sheets, 52);
+            assert_eq!(audit.verified_raw_sheets, 223);
             println!(
                 "HARDWARE AUDIT PASSED: 100% COMPLIANT WITH SNES AND SUPER FAMICOM (SHA-256: {})!",
                 audit.output_sha256
@@ -1583,11 +1586,12 @@ mod tests {
             &van_a5[0..16 * 24],
             "Title Screen raw 0xA5 (SP[0x32]) Master Sword must be replaced by Royal Peach Star-Scepter!"
         );
-        // Preserve untouched Title Screen sparkle tiles at rows 2-3 cols 4..15!
-        assert_eq!(
+        // Under Project Mario Genesis (v0.30.0), Title Screen sparkle tiles at rows 2-3 cols 4..15 are
+        // upgraded to pure Mario Star Sparkles (0 Zelda residual tiles remain!).
+        assert_ne!(
             &blt_a5[(2 * 16 + 4) * 24..(2 * 16 + 16) * 24],
             &van_a5[(2 * 16 + 4) * 24..(2 * 16 + 16) * 24],
-            "Title Screen sparkle tiles in raw 0xA5 row 2 cols 4..15 must remain intact!"
+            "v0.30.0 Mario Genesis: Title Screen sparkle tiles in raw 0xA5 must be upgraded to Mario Star Sparkles!"
         );
         // 2. Physical Overworld SMW Green Warp Pipe in Light World (sheet 0x3C = raw 0x3E) & Dark World (raw 0x3F = sheet 0x3D) + Screen 0x2C (9,7)!
         let (van_3c, _, _) = super::mixer::load_alttp_3bpp_sheet(&z_bytes, 0x3C).unwrap();
@@ -1656,15 +1660,20 @@ mod tests {
             &[0xFFu8; 60],
             "MU-068/069: Palettes 9 (Luigi) & 10 (Frog Suit) must be written at $22:B100+270!"
         );
-        // 4. MU-041 / v0.20.0 USER BUG #1b & #2 FIX: ALL 5 Open, Hedge-Free, 100% Enemy-Free Physical SMW Warp Pipe Hubs!
+        // 4. MU-041 / v0.30.0 USER BUG #5 FIX: ALL 5 Open, Dry-Land, Water-Free, Enemy-Free Physical SMW Warp Pipe Hubs!
         for &(sid, r, c, label) in &[
             (0x2Cu8, 9usize, 7usize, "Yoshi's Island Hub"),
             (0x19u8, 14usize, 1usize, "Toad Town Open Plaza Hub"),
             (0x0Bu8, 9usize, 2usize, "Vanilla Dome Enemy-Free Hub"),
-            (0x3Eu8, 4usize, 7usize, "Lake Cheep-Cheep Beach Hub"),
-            (0x12u8, 6usize, 5usize, "Forest of Illusion Hub"),
+            (
+                0x3Bu8,
+                10usize,
+                12usize,
+                "Cheep-Cheep Lagoon Dry Meadow Hub",
+            ),
+            (0x2Fu8, 11usize, 10usize, "Eastern Mushroom Plains Dry Hub"),
         ] {
-            let scr = super::mario_map::read_overworld_screen(&target.data, sid, "v0200", label)
+            let scr = super::mario_map::read_overworld_screen(&target.data, sid, "v0300", label)
                 .unwrap_or_else(|| panic!("Failed decoding hub screen 0x{sid:02X}"));
             assert_eq!(
                 scr.tiles[r * 16 + c],
@@ -1748,6 +1757,79 @@ mod tests {
             &target.data[0xE0000..0xE0400],
             &z_bytes[0xE0000..0xE0400],
             "MU-071: Bank $1C French dialogue stream must be Mario-rewritten!"
+        );
+
+        // =========================================================================
+        // v0.30.0 INVARIANTS — PROJECT MARIO GENESIS (5 USER BUG FIXES + ZERO ZELDA!)
+        // =========================================================================
+        // 1. User Bug #1: ZERO raw `STA $011A` (`[0x8D, 0x1A, 0x01]`) in Mario Engine!
+        let eng_full = &target.data
+            [super::mario_engine::MARIO_ENGINE_PC..super::mario_engine::MARIO_ENGINE_PC + 0x2000];
+        assert!(
+            !eng_full.windows(3).any(|w| w == [0x8D, 0x1A, 0x01]),
+            "v0.30.0 User Bug #1: Mario Engine must NEVER write raw STA $011A (permanent BG2HOFS shift)!"
+        );
+        // 2. User Bug #2: Warp Pipe Map16 0x21B (`0x0790D8`) = BG Pal 5 Emerald + BG2 Pri 1 (`0x35A0/0x75A0/0x35B0/0x75B0`)
+        //    AND NMI Hook at `$00:89C8` jumps cleanly to `JSL $22:B300`!
+        let pipe_m16_pc = 0x078000 + 0x21B * 8;
+        assert_eq!(
+            &target.data[pipe_m16_pc..pipe_m16_pc + 8],
+            &[0xA0, 0x35, 0xA0, 0x75, 0xB0, 0x35, 0xB0, 0x75],
+            "v0.30.0 User Bug #2: Warp Pipe Map16 0x21B must use BG Pal 5 Emerald + BG2 Pri 1!"
+        );
+        assert_eq!(
+            &target.data[0x0009C8..0x0009CC],
+            &[0x22, 0x00, 0xB3, 0x22],
+            "v0.30.0: Bank $00 NMI Player DMA hook at $00:89C8 must call JSL $22:B300!"
+        );
+        // 3. User Bug #3: Vanilla Dome Deadrock (0x27) Props3 at 0x06B2E0 = 0x17 (global SP_Pal = 3 red/white!)
+        assert_eq!(
+            target.data[0x06B2E0], 0x17,
+            "v0.30.0 User Bug #3: Deadrock (0x27) Props3 must be 0x17 (global SP_Pal=3 Crimson Red Spiny)!"
+        );
+        // 4. User Bug #5: ZERO Warp Pipes (0x02D4) stamped over water (TileAttr 0x08) on ANY of the 160 screens!
+        for sid in 0u8..160u8 {
+            let orig = super::mario_map::read_overworld_screen(&z_bytes, sid, "orig", "").unwrap();
+            let blt =
+                super::mario_map::read_overworld_screen(&target.data, sid, "blt", "").unwrap();
+            for r in 0..16usize {
+                for c in 0..16usize {
+                    if blt.tiles[r * 16 + c] == 0x02D4 && orig.tiles[r * 16 + c] != 0x02D4 {
+                        assert_ne!(
+                            orig.tiles[r * 16 + c], 0x05E5,
+                            "v0.30.0 User Bug #5: Warp Pipe 0x02D4 must NEVER overwrite water 0x05E5 on screen 0x{sid:02X} ({r},{c})!"
+                        );
+                    }
+                }
+            }
+        }
+        // 5. Four Independent 4bpp Hero Sprite Banks ($10 Mario, $36 Luigi, $37 Peach, $38 Toad)
+        //    AND strict Mario Asset Purity Engine (223/223 PURE, 0 Zelda residual tiles!)
+        let purity =
+            super::purity_engine::audit_rom_mario_purity(&z_bytes, &target.data, Vec::new());
+        assert_eq!(
+            purity.sheets_audited, 223,
+            "All 223 ALTTP raw GFX sheets must be audited"
+        );
+        assert_eq!(
+            purity.total_zelda_residual_tiles, 0,
+            "v0.30.0 Project Mario Genesis: ZERO original Zelda texture tiles may survive across all 223 sheets!"
+        );
+        assert!(
+            purity.is_strictly_pure(),
+            "v0.30.0 Mario Asset Purity Engine must pass strictly_pure! sheets_pure={}/223, res={}, heroes={:?}",
+            purity.sheets_pure,
+            purity.total_zelda_residual_tiles,
+            purity
+                .hero_banks
+                .iter()
+                .map(|h| (
+                    &h.hero_name,
+                    h.non_blank_tiles,
+                    h.zelda_residual_tiles,
+                    h.diff_tiles_vs_mario
+                ))
+                .collect::<Vec<_>>()
         );
     }
 }

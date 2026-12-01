@@ -1,0 +1,67 @@
+{
+  "version": "v0.30.0",
+  "rom_sha256": "dad8465e421677260efc9f1b58e289ce284627cbb212617cfa90212cec78e27d",
+  "nmi_hook": "$00:89C8 -> JSL $22:B300 (live DMA0/1/2 source bank switch + inside-pipe OAM clipper)",
+  "heroes": [
+    {
+      "hero": "Super Mario",
+      "char_id": 0,
+      "bank": "$10",
+      "pc_start": "0x080000",
+      "size_bytes": 28672,
+      "poses_covered": 303,
+      "total_tiles": 896,
+      "non_blank_tiles": 871,
+      "diff_tiles_vs_mario": 0,
+      "diff_tiles_vs_vanilla_link": 884,
+      "zelda_residual_tiles": 0,
+      "provenance": "SMW_DONOR_EXTRACTED",
+      "sha256": "f34ff84fe3268ab8fcdc083b824d9b11cce88c6668efabcfbf3957d2647bd5bc"
+    },
+    {
+      "hero": "Luigi",
+      "char_id": 1,
+      "bank": "$36",
+      "pc_start": "0x1B0000",
+      "size_bytes": 28672,
+      "poses_covered": 303,
+      "total_tiles": 896,
+      "non_blank_tiles": 872,
+      "diff_tiles_vs_mario": 812,
+      "diff_tiles_vs_vanilla_link": 884,
+      "zelda_residual_tiles": 0,
+      "provenance": "MARIO_GENESIS_ORIGINAL",
+      "sha256": "a46d5988f618492970addd5596f40027d9d3c61bf97e561e942005e089380b2f"
+    },
+    {
+      "hero": "Princess Peach",
+      "char_id": 2,
+      "bank": "$37",
+      "pc_start": "0x1B8000",
+      "size_bytes": 28672,
+      "poses_covered": 303,
+      "total_tiles": 896,
+      "non_blank_tiles": 872,
+      "diff_tiles_vs_mario": 812,
+      "diff_tiles_vs_vanilla_link": 884,
+      "zelda_residual_tiles": 0,
+      "provenance": "MARIO_GENESIS_ORIGINAL",
+      "sha256": "3e8b5e63cb3e8722980fe4dff0f2e880a18d4e8f197f99a0cc5b715e330fe5ee"
+    },
+    {
+      "hero": "Captain Toad",
+      "char_id": 3,
+      "bank": "$38",
+      "pc_start": "0x1C0000",
+      "size_bytes": 28672,
+      "poses_covered": 303,
+      "total_tiles": 896,
+      "non_blank_tiles": 860,
+      "diff_tiles_vs_mario": 812,
+      "diff_tiles_vs_vanilla_link": 884,
+      "zelda_residual_tiles": 0,
+      "provenance": "MARIO_GENESIS_ORIGINAL",
+      "sha256": "3b78878bacdcbe0344c480e3693cf469cc2a1878a4739f7562a1320aca4e90ff"
+    }
+  ]
+}

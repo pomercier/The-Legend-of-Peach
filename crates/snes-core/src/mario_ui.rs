@@ -132,7 +132,7 @@ fn patch_alttp_2bpp_sheet(
         Ok(true)
     } else {
         const EXPANDED_FREE_START: usize = 0x118000; // Reserve Banks $20..$22 (0x100000..0x117FFF) for 3D Intro Frames + Code!
-        const EXPANDED_FREE_END: usize = crate::mario_map::OW_MAP32_RELOC_START_PC; // Hard firewall: Banks $3B..$3F reserved for Map32!
+        const EXPANDED_FREE_END: usize = crate::mario_heroes::HERO_BANK_LUIGI_PC; // Hard firewall: $36..$38 Hero Banks & $3B..$3F Map32!
         let mut cur_end = if *free_cursor < 0x100000 {
             free_end
         } else {
@@ -3378,24 +3378,28 @@ pub fn build_smw_smiling_bush_16x16() -> [[u8; 16]; 16] {
 
 /// Build the LEFT half (8x16 = top `(0,2)` & bottom `(0,3)` on `Sheet 0x3C`, H-mirrored by ALTTP!)
 /// of an iconic **3D Glossy Super Mario World Emerald-Green Warp Pipe** (`m16 = 0x21B`, `m32 = 0x02D4`)!
-/// Uses `Sheet 0x3C` Pal 6 (Yoshi's Island Emerald Green):
-///   `1`=Dark pipe outline & hollow lip shadow, `5`=Deepest forest green shadow, `2`=Dark curved shade,
-///   `6`=Vibrant SMW Emerald Green body, `3`=Bright lime cylinder highlight, `4`=Pure white specular gloss!
-/// H-mirrored across `x = 7 | 8` to render a crisp 16x16 rimmed SMW Warp Pipe on lush Overworld grass!
+/// Uses **BG Palette 5** (`0x35A0/0x75A0/0x35B0/0x75B0` — ZERO brown stripes!!):
+///   `1`=#484848 Crisp dark pipe outline & deep hollow mouth interior,
+///   `5`=#209830 Deepest SMW emerald green curved shade,
+///   `6`=#40C048 Classic vibrant SMW emerald green body,
+///   `7`=#50F050 Electric SMW lime-green vertical sheen,
+///   `3`=#98D8B0 Glossy light emerald-mint cylinder highlight,
+///   `4`=#D0F8D8 Pure bright white-mint specular gloss!
+/// H-mirrored across `x = 7 | 8` to render a crisp 16x16 rimmed SMW Warp Pipe with a deep dark hollow opening!
 pub fn build_smw_ow_warp_pipe_half_8x16() -> ([[u8; 8]; 8], [[u8; 8]; 8]) {
     let top_rows: [&str; 8] = [
         "11111111", // Top lip crisp dark outline
-        "15263451", // Rim lip bevel -> dark hollow opening toward pipe center!
-        "15263115", // Hollow dark mouth interior framed by glossy green lip!
-        "15263436", // Thick glossy SMW Warp Pipe collar
-        "15263436", // Thick glossy SMW Warp Pipe collar
+        "15674311", // Glossy emerald outer rim -> deep dark hollow pipe opening in center!
+        "15674111", // Wide hollow dark pipe mouth (Mario sinks cleanly INSIDE this opening!)
+        "15674365", // Thick glossy SMW Warp Pipe overhanging collar lip
+        "15674365", // Thick glossy SMW Warp Pipe overhanging collar lip
         "11111111", // Crisp dark rim underside divider line
-        ".1555555", // Drop shadow cast beneath overhanging pipe lip
-        ".1526343", // Cylindrical vertical pipe shaft
+        ".1555555", // Deep emerald drop shadow cast beneath overhanging pipe lip
+        ".1567436", // Glossy cylindrical vertical pipe shaft (ZERO brown!)
     ];
     let bot_rows: [&str; 8] = [
-        ".1526343", // Cylindrical vertical pipe shaft (white gloss + lime + emerald + deep green!)
-        ".1526343", ".1526343", ".1526343", ".1526343", ".1526343",
+        ".1567436", // Cylindrical vertical pipe shaft (white-mint specular + lime + vibrant SMW emerald!)
+        ".1567436", ".1567436", ".1567436", ".1567436", ".1567436",
         ".1111111", // Crisp ground contact base rim on Yoshi's Island grass
         "........", // Pure meadow grass peeks cleanly underneath!
     ];

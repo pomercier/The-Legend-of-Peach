@@ -1,6 +1,6 @@
 {
-  "version": "v0.20.0",
-  "rom_sha256": "5e9c06a5db1ffc6be4879e258fa914bfdd56db101455082c7d2fb711df9cb910",
+  "version": "v0.30.0",
+  "rom_sha256": "dad8465e421677260efc9f1b58e289ce284627cbb212617cfa90212cec78e27d",
   "emulator": "mednafen:snes_faust",
   "initial_sram": "8192 bytes of 0x00 (100% blank SRAM, zero room warps, zero memory injection)",
   "sram_post_save_audit": {
@@ -26,14 +26,14 @@
   },
   "audio_audit": {
     "audio_extracted": true,
-    "duration_s": 81.38,
+    "duration_s": 83.78,
     "sample_rate": 44100,
     "channels": 2,
-    "rms_dbfs": -24.44,
-    "peak_dbfs": -3.14,
+    "rms_dbfs": -24.54,
+    "peak_dbfs": -3.0,
     "clipped_samples": 0,
-    "active_window_pct": 88.2,
-    "zero_crossing_hz": 343.5,
+    "active_window_pct": 86.3,
+    "zero_crossing_hz": 353.8,
     "status": "AUDIO_PASS",
     "clip_pct": 0.0
   },
@@ -144,7 +144,7 @@
       "t_s": 69.0,
       "input": "L",
       "dur_s": 0.35,
-      "note": "Test Mario Jump in Rainy Overworld"
+      "note": "Test Mario Jump"
     },
     {
       "t_s": 71.65,
@@ -156,7 +156,7 @@
       "t_s": 72.9,
       "input": "Up",
       "dur_s": 1.25,
-      "note": "Follow East Garden Path North toward Peach's Castle Road"
+      "note": "Follow East Garden Path North"
     },
     {
       "t_s": 74.3,
@@ -168,10 +168,10 @@
       "t_s": 75.03,
       "input": "Select",
       "dur_s": 0.18,
-      "note": "Open Save Menu on Overworld"
+      "note": "Open Save Menu"
     },
     {
-      "t_s": 76.93,
+      "t_s": 76.92,
       "input": "A",
       "dur_s": 0.18,
       "note": "Save and Quit"
